@@ -1,0 +1,69 @@
+[build-system]
+
+requires = ["setuptools",
+            "wheel"]
+
+[project]
+name = "cubixsspy"
+version = "0.0.1"
+dependencies = [ ]
+requires-python = ">=3.10"
+authors = [
+    {name = "J. Marcus Hughes", email = "marcus.hughes@swri.org"},
+    {name = "Derek Lamb", email = "derek.lamb@swri.org"},
+]
+maintainers = [
+  {name = "J. Marcus Hughes", email = "hughes.jmb@gmail.com"}
+]
+description = "Data reduction pipeline for CubIXSS Mission"
+readme = "README.md"
+license = {file = "LICENSE.md"}
+keywords = ["data", "solar", "physics", "analysis"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Programming Language :: Python"
+]
+
+[project.optional-dependencies]
+test = ["pytest", "pytest-doctestplus", "pytest-cov", "ruff", "coverage"]
+docs = ["sphinx", "sphinx-autoapi", "sphinx-automodapi", "pydata-sphinx-theme"]
+dev = ['pre-commit', 'cubixsspy[test, docs]']
+
+[project.urls]
+Homepage = "https://github.com/CubIXSS/cubixsspy"
+Documentation = "https://readthedocs.org"
+Repository = "https://github.com/CubIXSS/cubixsspy"
+"Bug Tracker" = "https://github.com/CubIXSS/cubixsspy/issues"
+
+[tool.codespell]
+skip = "*.fts,*.fits,venv,*.pro,*.asdf,*.ipynb"
+
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+exclude=[
+    ".git,",
+    "__pycache__",
+    "build",
+    "docs/",
+    "tests/"
+]
+show-fixes = true
+
+lint.select = ["ALL"]
+
+[tool.ruff.lint.per-file-ignores]
+# Part of configuration, not a package.
+"setup.py" = ["INP001"]
+"conftest.py" = ["INP001"]
+# implicit-namespace-package. The examples are not a package.
+"docs/*.py" = ["INP001"]
+# Module level imports do not need to be at the top of a file here
+"docs/conf.py" = ["E402"]
+
+"__init__.py" = ["E402", "F401", "F403"]
+"test_*.py" = ["B011", "D", "E402", "PGH001", "S101"]
+
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
