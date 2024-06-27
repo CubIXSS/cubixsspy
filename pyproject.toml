@@ -27,6 +27,7 @@ classifiers = [
 [project.optional-dependencies]
 test = ["pytest", "pytest-doctestplus", "pytest-cov", "ruff", "coverage"]
 docs = ["sphinx", "sphinx-autoapi", "sphinx-automodapi", "pydata-sphinx-theme"]
+dev = ['pre-commit', 'cubixsspy[test, docs]']
 
 [project.urls]
 Homepage = "https://github.com/CubIXSS/cubixsspy"
@@ -44,6 +45,8 @@ exclude=[
     ".git,",
     "__pycache__",
     "build",
+    "docs/",
+    "tests/"
 ]
 show-fixes = true
 
