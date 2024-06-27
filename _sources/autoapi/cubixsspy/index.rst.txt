@@ -1,0 +1,24 @@
+cubixsspy
+=========
+
+.. py:module:: cubixsspy
+
+.. autoapi-nested-parse::
+
+   cubixsspy: data reduction and calibration pipeline for CubIXSS.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   cubixsspy.__version__
+
+
+Package Contents
+----------------
+
+.. py:data:: __version__
+
