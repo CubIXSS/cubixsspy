@@ -1,0 +1,39 @@
+cubixsspy.exceptions
+====================
+
+.. py:module:: cubixsspy.exceptions
+
+.. autoapi-nested-parse::
+
+   Common exceptions used in package.
+
+
+
+Exceptions
+----------
+
+.. autoapisummary::
+
+   cubixsspy.exceptions.CubixsspyError
+   cubixsspy.exceptions.CubixsspyWarning
+
+
+Module Contents
+---------------
+
+.. py:exception:: CubixsspyError
+
+   Bases: :py:obj:`Exception`
+
+
+   Overall error.
+
+
+.. py:exception:: CubixsspyWarning
+
+   Bases: :py:obj:`Warning`
+
+
+   Overall warning.
+
+

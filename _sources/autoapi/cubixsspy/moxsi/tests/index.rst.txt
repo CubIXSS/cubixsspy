@@ -1,0 +1,6 @@
+cubixsspy.moxsi.tests
+=====================
+
+.. py:module:: cubixsspy.moxsi.tests
+
+

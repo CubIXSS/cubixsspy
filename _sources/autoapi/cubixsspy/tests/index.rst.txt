@@ -1,0 +1,15 @@
+cubixsspy.tests
+===============
+
+.. py:module:: cubixsspy.tests
+
+
+Submodules
+----------
+
+.. toctree::
+   :maxdepth: 1
+
+   /autoapi/cubixsspy/tests/test_db/index
+
+

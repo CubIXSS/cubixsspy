@@ -9,6 +9,28 @@ cubixsspy
 
 
 
+Subpackages
+-----------
+
+.. toctree::
+   :maxdepth: 1
+
+   /autoapi/cubixsspy/moxsi/index
+   /autoapi/cubixsspy/sass/index
+   /autoapi/cubixsspy/tests/index
+
+
+Submodules
+----------
+
+.. toctree::
+   :maxdepth: 1
+
+   /autoapi/cubixsspy/data/index
+   /autoapi/cubixsspy/db/index
+   /autoapi/cubixsspy/exceptions/index
+
+
 Attributes
 ----------
 

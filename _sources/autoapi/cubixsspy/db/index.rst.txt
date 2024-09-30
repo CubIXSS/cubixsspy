@@ -1,0 +1,158 @@
+cubixsspy.db
+============
+
+.. py:module:: cubixsspy.db
+
+.. autoapi-nested-parse::
+
+   Handles database interactions.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   cubixsspy.db.Base
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   cubixsspy.db.File
+   cubixsspy.db.FileRelationship
+   cubixsspy.db.Flow
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   cubixsspy.db.get_database_session
+
+
+Module Contents
+---------------
+
+.. py:data:: Base
+
+.. py:function:: get_database_session(credentials: prefect_sqlalchemy.credentials.DatabaseCredentials = None) -> sqlalchemy.orm.Session
+
+   Create a session to connect to the MariaDB database.
+
+
+.. py:class:: File
+
+   Bases: :py:obj:`Base`
+
+
+   File database entry.
+
+
+   .. py:attribute:: __tablename__
+      :value: 'files'
+
+
+
+   .. py:attribute:: file_id
+
+
+   .. py:attribute:: level
+
+
+   .. py:attribute:: file_type
+
+
+   .. py:attribute:: file_version
+
+
+   .. py:attribute:: software_version
+
+
+   .. py:attribute:: date_created
+
+
+   .. py:attribute:: date_obs
+
+
+   .. py:attribute:: date_beg
+
+
+   .. py:attribute:: date_end
+
+
+   .. py:attribute:: processing_flow
+
+
+.. py:class:: FileRelationship
+
+   Bases: :py:obj:`Base`
+
+
+   File relationship entry.
+
+
+   .. py:attribute:: __tablename__
+      :value: 'relationships'
+
+
+
+   .. py:attribute:: relationship_id
+
+
+   .. py:attribute:: parent
+
+
+   .. py:attribute:: child
+
+
+.. py:class:: Flow
+
+   Bases: :py:obj:`Base`
+
+
+   Flow database entry.
+
+
+   .. py:attribute:: __tablename__
+      :value: 'flows'
+
+
+
+   .. py:attribute:: flow_id
+
+
+   .. py:attribute:: flow_level
+
+
+   .. py:attribute:: flow_type
+
+
+   .. py:attribute:: flow_run_name
+
+
+   .. py:attribute:: flow_run_id
+
+
+   .. py:attribute:: state
+
+
+   .. py:attribute:: creation_time
+
+
+   .. py:attribute:: start_time
+
+
+   .. py:attribute:: end_time
+
+
+   .. py:attribute:: priority
+
+
+   .. py:attribute:: call_data
+
+
