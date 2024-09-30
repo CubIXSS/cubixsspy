@@ -6,7 +6,17 @@ requires = ["setuptools",
 [project]
 name = "cubixsspy"
 version = "0.0.1"
-dependencies = [ ]
+dependencies = [
+    "prefect",
+    "prefect-sqlalchemy",
+    "sqlalchemy",
+    "pymysql",
+    "ccsdspy",
+    "numpy",
+    "astropy",
+    "sunpy",
+    "ndcube"
+]
 requires-python = ">=3.10"
 authors = [
     {name = "J. Marcus Hughes", email = "marcus.hughes@swri.org"},
@@ -24,10 +34,26 @@ classifiers = [
   "Programming Language :: Python"
 ]
 
+
 [project.optional-dependencies]
-test = ["pytest", "pytest-doctestplus", "pytest-cov", "ruff", "coverage"]
-docs = ["sphinx", "sphinx-autoapi", "sphinx-automodapi", "pydata-sphinx-theme"]
-dev = ['pre-commit', 'cubixsspy[test, docs]']
+test = [
+    "pytest",
+    "pytest-doctestplus",
+    "pytest-cov",
+    "ruff",
+    "coverage",
+    "pytest-mock-resources[mysql]"
+]
+docs = [
+    "sphinx",
+    "sphinx-autoapi",
+    "sphinx-automodapi",
+    "pydata-sphinx-theme"
+]
+dev = [
+    'pre-commit',
+    'cubixsspy[test, docs]'
+]
 
 [project.urls]
 Homepage = "https://github.com/CubIXSS/cubixsspy"
@@ -51,6 +77,7 @@ exclude=[
 show-fixes = true
 
 lint.select = ["ALL"]
+lint.ignore = ['D100', 'D104']
 
 [tool.ruff.lint.per-file-ignores]
 # Part of configuration, not a package.
@@ -62,7 +89,8 @@ lint.select = ["ALL"]
 "docs/conf.py" = ["E402"]
 
 "__init__.py" = ["E402", "F401", "F403"]
-"test_*.py" = ["B011", "D", "E402", "PGH001", "S101"]
+"test_*.py" = ["B011", "D", "E402", "PGH001", "S101", "ANN201", "ANN001"]
+"**/{tests,docs,tools}/*" = ["E402"]
 
 
 [tool.ruff.lint.pydocstyle]
