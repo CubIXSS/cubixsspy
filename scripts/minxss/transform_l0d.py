@@ -115,6 +115,10 @@ if __name__ == "__main__":
         #"It's tingling!" "That means it's working."
         print("The spacecraft longitude is: ",dataset['LONGITUDE'][i].values.item())
 
+        #this populates the FITS header using the conversion
+        #dictionary specified at the top of the file, skipping any
+        #that have values of None.  Interestingly, it seems to do it
+        #in the order specified above
         for ncdf_label,fits_label in ncdf_to_fits.items():
             if fits_label==None:
                 continue
@@ -128,9 +132,18 @@ if __name__ == "__main__":
         minxss_header['CDELT1'] = (30/1024, '[keV]') #DAL Amir says this might be actually 0.0292 (i.e, 30keV/1024). But the lev1 data for minxss-1 has 0.02975. Amir thought the gain was different for MinXSS-2 but the level1 data shows the same gain.  Need to ask.
         minxss_header['CRVAL1'] = (0.0, '[keV] Reference value')
         minxss_header['CRPIX1'] = (0.5, 'Reference pixel')
+        minxss_header['CUNIT1'] = ('keV', 'kiloelectron-volts')
 #DAL: the above sets 0 keV to be on the left edge of the first pixel, and 30 keV to be on the right edge of the last pixel.
-        minxss_header['DATE-OBS'] = dataset['TIME.ISO'].values[i].decode('utf-8')
 
+        minxss_header['DATE-OBS'] = dataset['TIME.ISO'].values[i].decode('utf-8')[:-1] #the '[:-1]' removes the illegal-for-FITS 'Z' at the end of the timestamp
+
+        minxss_header['SPS_X'] = (dataset['SPS_X_HK'].values[i]/10000*3, '[deg] Measured relative sun position')
+        minxss_header['SPS_Y'] = (dataset['SPS_Y_HK'].values[i]/10000*3, '[deg] Measured relative sun position')
+
+        minxss_header['SPS_DAT1'] = (dataset['SPS_DATA_SCI'][i].values[0], '[DN] total signal in SPS diode 1')
+        minxss_header['SPS_DAT2'] = (dataset['SPS_DATA_SCI'][i].values[1], '[DN] total signal in SPS diode 2')
+        minxss_header['SPS_DAT3'] = (dataset['SPS_DATA_SCI'][i].values[2], '[DN] total signal in SPS diode 3')
+        minxss_header['SPS_DAT4'] = (dataset['SPS_DATA_SCI'][i].values[3], '[DN] total signal in SPS diode 4')
 
 
         hdul = fits.HDUList([fits.PrimaryHDU(data=dataset['X123_SPECTRUM'][i].values,header=minxss_header)])
