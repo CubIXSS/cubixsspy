@@ -9,21 +9,22 @@ def create_metadata():
     pass
 
 ncdf_to_fits = {
-'FLIGHT_MODEL': ('TELESCOP', 'MinXSS Flight Model'),
-'SPACECRAFT_MODE': None,
-'ADCS_MODE': None,
-'ECLIPSE': None,
-'RADIO_TRANSMITTED': None,
-'RADIO_RECEIVED': None,
-'EPS_5V_CUR': None,
-'EPS_5V_VOLT': None,
-'SPS_XPS_PWR_3V': None,
-'SPS_XPS_PWR_A5V': None,
-'SPS_XPS_PWR_D5V': None,
-'SWITCH_SPS': None,
-'SWITCH_ADCS': None,
-'SWITCH_BATTERY_HEATER': None,
-'MEASURED_ATTITUDE_VALID': None,
+    'FLIGHT_MODEL': ('TELESCOP', 'MinXSS Flight Model'),
+    'SPACECRAFT_MODE': ('SCMODE', 'Spacecraft Mode'),
+    'ADCS_MODE': ('ADCSMODE', 'ADCS_MODE'),
+    'ECLIPSE': ('ECLIPSE', 'Spacecraft in eclipse'),
+    'RADIO_TRANSMITTED': ('RDO_TX', 'Number of bytes transmitted by flight radio'),
+    'RADIO_RECEIVED': ('RDO_RX', 'Number of bytes received by flight radio'),
+    'EPS_5V_CUR': ('EPS_CUR', '[mA] Current draw on the X123 5V line'),
+    'EPS_5V_VOLT': ('EPS_VOLT', '[V] Voltage of the X123 5V line'),
+    'SPS_XPS_PWR_3V': ('PWR_3V','[V] Measured on 3V line into SPS/XP'),
+    'SPS_XPS_PWR_A5V': ('PWR_A5V','[V] Measured (analog) on 5V line into SPS/XP'),
+    'SPS_XPS_PWR_D5V': ('PWR_D5V','[V] Measured (digital) on 5V line into SPS/XP'),
+    'SWITCH_SPS': ('SW_SPS','SPS/XP is powered off (0) or on (1)'),
+    'SWITCH_ADCS': ('SW_ADCS', 'ADCS is powered off (0) or on (1)'),
+    'SWITCH_BATTERY_HEATER': ('SW_BHTR', 'Battery heater is powered off (0) or on (1)'),
+#DAL I get mostly -1 values for ATT_GOOD, which is not documented
+    'MEASURED_ATTITUDE_VALID': ('ATT_GOOD', 'ADCS attitude knowledge flag'), #'is invalid (0) or valid (1)'),
     'XACT_WHEEL1_MEASURED_SPEED': ('XACTRRS1', '[rad/s] Speed of the reaction wheels'),
     'XACT_WHEEL2_MEASURED_SPEED': ('XACTRRS2', '[rad/s] Speed of the reaction wheels'),
     'XACT_WHEEL3_MEASURED_SPEED': ('XACTRRS2', '[rad/s] Speed of the reaction wheels'),
@@ -35,12 +36,12 @@ ncdf_to_fits = {
     'XACT_MEASURED_SUN_BODY_VECTOR_Y': ('XACTSBVY', 'ADCS measured relative vector to the sun'),
     'XACT_MEASURED_SUN_BODY_VECTOR_Z': ('XACTSBVZ', 'ADCS measured relative vector to the sun'),
     'XACT_SUN_POINT_ANGLE_ERROR': ('XACTSPAE', 'ADCS computed relative angle to sun'),
-'ORBIT_POSITION_ECI1': None,
-'ORBIT_POSITION_ECI2': None,
-'ORBIT_POSITION_ECI3': None,
-'ORBIT_POSITION_ECEF1': None,
-'ORBIT_POSITION_ECEF2': None,
-'ORBIT_POSITION_ECEF3': None,
+    'ORBIT_POSITION_ECI1': ('ECI1', 'Earth Centered Inertial position in space'),
+    'ORBIT_POSITION_ECI2': ('ECI2', 'Earth Centered Inertial position in space'),
+    'ORBIT_POSITION_ECI3': ('ECI3', 'Earth Centered Inertial position in space'),
+    'ORBIT_POSITION_ECEF1': ('ECEF1', 'Earth Centered Earth Fixed position in space'),
+    'ORBIT_POSITION_ECEF2': ('ECEF2', 'Earth Centered Earth Fixed position in space'),
+    'ORBIT_POSITION_ECEF3': ('ECEF3', 'Earth Centered Earth Fixed position in space'),
     'LONGITUDE': ('OBS_LON','[deg] Observatory Longitude'),
     'LATITUDE':  ('OBS_LAT','[deg] Observatory Latitude'),
     'ALTITUDE':  ('OBS_ALT','[km] Observatory Altitude'),
@@ -48,18 +49,20 @@ ncdf_to_fits = {
     'SUN_DECLINATION': ('SUN_DEC', '[deg] Relative Angle to Sun'),
     'EARTH_SUN_DISTANCE': ('DSUN_OBS', '[au] Distance from satellite to Sun center'),#DAL check: to center? is DSUN_OBS supposed to be in AU?
     'SPACECRAFT_IN_SAA': ('IN_SAA', 'Spacecraft in the South Atlantic Anomaly?'),
-'SPS_XPS_TEMPERATURE': None,
-'SPS_DARK_DATA_HK': None,
-'SPS_DARK_DATA_SCI': None,
-'SPS_SUM_HK': None,
-'SPS_XP_INTEGRATION_TIME': None,
-'SPS_X_HK': None,
-'SPS_Y_HK': None,
-'SPS_DATA_SCI': None,
-'XPS_DATA_HK': None,
-'XPS_DATA_SCI': None,
-    'X123_BOARD_TEMPERATURE': ('X123BTMP','[deg C] Temperature of the X123 electronics box'),
-    'X123_DETECTOR_TEMPERATURE': ('X123DTMP', '[deg C] Temperature of the X123 detector'),
+    'SPS_XPS_TEMPERATURE': ('SPS_TEMP', '[degC] Temperature measured on SPS power board'),
+    'SPS_DARK_DATA_HK': ('SPS_DKHK', '[DN/s] SPS dark diode reading via housekeeping'),
+    'SPS_DARK_DATA_SCI': ('SPS_DKSC', '[DN] SPS dark diode total signal'),
+    'SPS_SUM_HK': ('SPS_SMHK', '[fC/s] Sum of the four fine sun sensor diodes'),
+'SPS_XP_INTEGRATION_TIME': None, #DAL: this is not in the documentation
+    'SPS_X_HK': ('SPS_XHK', 'Measured relative sun position (dimensionless)'),
+    'SPS_Y_HK': ('SPS_YHK', 'Measured relative sun position (dimensionless)'),
+#DAL SPS_X_DEG and SPS_Y_DEG are not present, but could be added with the formula in the docs
+'SPS_DATA_SCI': None, #DAL Think about how we want to do this. Four keywords SPS_DAT1 etc? As an extension (seems silly for 32 bytes)?
+#DAL XPS_FOV_MAP not present
+    'XPS_DATA_HK': ('XPS_HK', '[DN/s] XP measurement via housekeeping'),
+    'XPS_DATA_SCI': ('XPS_SCI', '[DN] XP measurement over its integration time'),
+    'X123_BOARD_TEMPERATURE': ('X123BTMP','[degC] Temperature of the X123 electronics box'),
+    'X123_DETECTOR_TEMPERATURE': ('X123DTMP', '[degC] Temperature of the X123 detector'),
     'X123_ACCUM_TIME': ('X123TACC', '[ms] Integration period for the X123'),
     'X123_LIVE_TIME': ('X123TALV', '[ms] Measured slow counter live time'),
     'X123_REAL_TIME': ('X123TRL', '[ms] Measured slow counter real time'),
@@ -69,12 +72,13 @@ ncdf_to_fits = {
     'X123_WRITE_ERRORS': ('X123WERR', 'Write errors detected by the X123 processor'),
     'X123_GP_COUNT': ('X123GPCT', 'X123 General Purpose Counter'),
     'X123_HIGH_VOLTAGE': ('X123HV', 'High Voltage applied across the X123 SDD'),
-    'X123_RADIO_FLAG': ('X123RDO', 'Was flight radio transmitting during integration?'),
-'X123_SPECT_LEN': None,
+    'X123_RADIO_FLAG': ('X123RDO', 'Flight radio transmitting during integration?'),
+    'X123_SPECT_LEN': ('X123SLEN', 'Length of the spectrum (in bytes) from the X123'),
     'X123_FAST_COUNT': ('X123FAST', 'Total counts in X123 fast counter'),
     'X123_SLOW_COUNT': ('X123SLOW', 'Total counts in X123 slow counter'),
 'X123_SPECTRUM': None, #DAL leave as None--don't put the data in the header!
-'TIME.ISO': None,
+#DAL: this takes some special consideration to pull it of the byte string
+#    'TIME.ISO': ('DATE-OBS', 'Date and time of observation, ISO format'),
 'TIME.HUMAN': None,
 'TIME.YYYYMMDD': None,
 'TIME.YYYYDOY': None,
@@ -117,13 +121,17 @@ if __name__ == "__main__":
             try:
                 minxss_header[fits_label[0]] = (dataset[ncdf_label][i].values.item(),fits_label[1])
             except ValueError:
-                minxss_header[fits_label[0]] = ("NaN", fits_label[1])
+                minxss_header[fits_label[0]] = ("NaN", fits_label[1]) #DAL could these be empty strings instead?
 
         minxss_header['TELESCOP'] = 'MinXSS-'+str(int(minxss_header['TELESCOP']))
         minxss_header['CTYPE1'] = ('ENER','')
-        minxss_header['CDELT1'] = (0.03, '[keV]')
+        minxss_header['CDELT1'] = (30/1024, '[keV]') #DAL Amir says this might be actually 0.0292 (i.e, 30keV/1024). But the lev1 data for minxss-1 has 0.02975. Amir thought the gain was different for MinXSS-2 but the level1 data shows the same gain.  Need to ask.
+        minxss_header['CRVAL1'] = (0.0, '[keV] Reference value')
+        minxss_header['CRPIX1'] = (0.5, 'Reference pixel')
+#DAL: the above sets 0 keV to be on the left edge of the first pixel, and 30 keV to be on the right edge of the last pixel.
+        minxss_header['DATE-OBS'] = dataset['TIME.ISO'].values[i].decode('utf-8')
 
-#        header['OBS_LON'] = (dataset['LONGITUDE'][i].values.item(),'Observatory Longitude')
+
 
         hdul = fits.HDUList([fits.PrimaryHDU(data=dataset['X123_SPECTRUM'][i].values,header=minxss_header)])
         hdul.writeto(os.path.join(this_out_dir, out_filename), overwrite=True, checksum=True)
