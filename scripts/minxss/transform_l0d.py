@@ -1,4 +1,4 @@
-import os
+import os, sys, argparse
 
 import xarray as xr
 from astropy.io import fits
@@ -7,6 +7,13 @@ from dateutil.parser import parse as parse_datetime_str
 
 def create_metadata():
     pass
+
+parser = argparse.ArgumentParser(
+    description='Create FITS files from MinXSS NetCDF dataset',
+    )
+parser.add_argument('dataset',type=str,help='Path to input NetCDF dataset')
+parser.add_argument('output',type=str,help='Directory for output FITS files')
+args = parser.parse_args()
 
 ncdf_to_fits = {
     'FLIGHT_MODEL': ('TELESCOP', 'MinXSS Flight Model'),
@@ -92,8 +99,8 @@ ncdf_to_fits = {
 
 if __name__ == "__main__":
     N = 10
-    source_path = "/Users/derek/Documents/CubIXSS/MinXSS/minxss1_solarSXR_level0D_2016-05-16-mission_v4.0.0.ncdf"
-    out_path = "/Users/derek/Documents/CubIXSS/MinXSS/fits/"
+    source_path = args.dataset
+    out_path = args.output
     os.makedirs(out_path, exist_ok=True)
 
     dataset = xr.open_dataset(source_path)
