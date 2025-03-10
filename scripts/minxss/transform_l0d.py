@@ -128,12 +128,20 @@ if __name__ == "__main__":
                 minxss_header[fits_label[0]] = ("NaN", fits_label[1]) #DAL could these be empty strings instead?
 
         minxss_header['TELESCOP'] = 'MinXSS-'+str(int(minxss_header['TELESCOP']))
-        minxss_header['CTYPE1'] = ('ENER','')
-        minxss_header['CDELT1'] = (30/1024, '[keV]') #DAL Amir says this might be actually 0.0292 (i.e, 30keV/1024). But the lev1 data for minxss-1 has 0.02975. Amir thought the gain was different for MinXSS-2 but the level1 data shows the same gain.  Need to ask.
-        minxss_header['CRVAL1'] = (0.0, '[keV] Reference value')
-        minxss_header['CRPIX1'] = (0.5, 'Reference pixel')
-        minxss_header['CUNIT1'] = ('keV', 'kiloelectron-volts')
-#DAL: the above sets 0 keV to be on the left edge of the first pixel, and 30 keV to be on the right edge of the last pixel.
+
+        minxss_header['WCSNAME'] = 'Detector Energy Channel'
+        minxss_header['CTYPE1'] = 'ENER'
+        minxss_header['CDELT1'] = 1
+        minxss_header['CUNIT1'] = ('chan','detector energy channel')
+        minxss_header['CRVAL1'] = 1
+        minxss_header['CRPIX1'] = 1
+
+        minxss_header['WCSNAMEE'] = 'Calibrated Energy'
+        minxss_header['CTYPE1E'] = 'ENER'
+        minxss_header['CDELT1E'] = 0.02975
+        minxss_header['CUNIT1E'] = ('keV', 'kiloelectron-volts')
+        minxss_header['CRVAL1E'] = (-0.17, 'Reference value')
+        minxss_header['CRPIX1E'] = (1, 'Reference pixel')
 
         minxss_header['DATE-OBS'] = dataset['TIME.ISO'].values[i].decode('utf-8')[:-1] #the '[:-1]' removes the illegal-for-FITS 'Z' at the end of the timestamp
 
