@@ -119,13 +119,11 @@ if __name__ == "__main__":
 
         minxss_header = fits.Header()
 
-        #"It's tingling!" "That means it's working."
-        print("The spacecraft longitude is: ",dataset['LONGITUDE'][i].values.item())
-
         #this populates the FITS header using the conversion
         #dictionary specified at the top of the file, skipping any
-        #that have values of None.  Interestingly, it seems to do it
-        #in the order specified above
+        #that have values of None.  It will do it in the order
+        #specified above because dictionaries in Python maintain
+        #insertion order starting from Python 3.7.
         for ncdf_label,fits_label in ncdf_to_fits.items():
             if fits_label==None:
                 continue
