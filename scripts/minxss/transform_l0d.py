@@ -17,6 +17,8 @@ args = parser.parse_args()
 
 ncdf_to_fits = {
     'FLIGHT_MODEL': ('TELESCOP', 'MinXSS Flight Model'),
+    'DATE': ('DATE-OBS', 'Placeholder'),
+    'COMMENT': ('COMMENT', 'SPACECRAFT HOUSEKEEPING'),
     'SPACECRAFT_MODE': ('SCMODE', 'Spacecraft Mode'),
     'ADCS_MODE': ('ADCSMODE', 'ADCS_MODE'),
     'ECLIPSE': ('ECLIPSE', 'Spacecraft in eclipse'),
@@ -31,6 +33,8 @@ ncdf_to_fits = {
     'SWITCH_ADCS': ('SW_ADCS', 'ADCS is powered off (0) or on (1)'),
     'SWITCH_BATTERY_HEATER': ('SW_BHTR', 'Battery heater is powered off (0) or on (1)'),
 #DAL I get mostly -1 values for ATT_GOOD, which is not documented
+
+    'COMMENTa': ('COMMENT', 'ATTITUDE-EPHEMERIS'),
     'MEASURED_ATTITUDE_VALID': ('ATT_GOOD', 'ADCS attitude knowledge flag'), #'is invalid (0) or valid (1)'),
     'XACT_WHEEL1_MEASURED_SPEED': ('XACTRRS1', '[rad/s] Speed of the reaction wheels'),
     'XACT_WHEEL2_MEASURED_SPEED': ('XACTRRS2', '[rad/s] Speed of the reaction wheels'),
@@ -56,6 +60,8 @@ ncdf_to_fits = {
     'SUN_DECLINATION': ('SUN_DEC', '[deg] Relative Angle to Sun'),
     'EARTH_SUN_DISTANCE': ('DSUN_OBS', '[au] Distance from satellite to Sun center'),#DAL check: to center? is DSUN_OBS supposed to be in AU?
     'SPACECRAFT_IN_SAA': ('IN_SAA', 'Spacecraft in the South Atlantic Anomaly?'),
+
+    'COMMENTb': ('COMMENT', 'SUN POSITION SENSOR (SPS)'),
     'SPS_XPS_TEMPERATURE': ('SPS_TEMP', '[degC] Temperature measured on SPS power board'),
     'SPS_DARK_DATA_HK': ('SPS_DKHK', '[DN/s] SPS dark diode reading via housekeeping'),
     'SPS_DARK_DATA_SCI': ('SPS_DKSC', '[DN] SPS dark diode total signal'),
@@ -63,11 +69,22 @@ ncdf_to_fits = {
 'SPS_XP_INTEGRATION_TIME': None, #DAL: this is not in the documentation
     'SPS_X_HK': ('SPS_XHK', 'Measured relative sun position (dimensionless)'),
     'SPS_Y_HK': ('SPS_YHK', 'Measured relative sun position (dimensionless)'),
+    'SPS_X_DEG': ('SPS_X', 'Placeholder'),
+    'SPS_Y_DEG': ('SPS_Y', 'Placeholder'),
 #DAL SPS_X_DEG and SPS_Y_DEG are not present, but could be added with the formula in the docs
 'SPS_DATA_SCI': None, #DAL Think about how we want to do this. Four keywords SPS_DAT1 etc? As an extension (seems silly for 32 bytes)?
-#DAL XPS_FOV_MAP not present
+    'SPSD1': ('SPS_DAT1', 'Placeholder'),
+    'SPSD2': ('SPS_DAT2', 'Placeholder'),
+    'SPSD3': ('SPS_DAT3', 'Placeholder'),
+    'SPSD4': ('SPS_DAT4', 'Placeholder'),
+
+    #DAL XPS_FOV_MAP not present
+
+    'COMMENTc': ('COMMENT', 'X-RAY PHOTOMETER (XP)'),
     'XPS_DATA_HK': ('XPS_HK', '[DN/s] XP measurement via housekeeping'),
     'XPS_DATA_SCI': ('XPS_SCI', '[DN] XP measurement over its integration time'),
+
+    'COMMENTd': ('COMMENT', 'X-RAY SPECTROMETER (X123)'),
     'X123_BOARD_TEMPERATURE': ('X123BTMP', '[degC] Temperature of the X123 electronics box'),
     'X123_DETECTOR_TEMPERATURE': ('X123DTMP', '[degC] Temperature of the X123 detector'),
     'X123_ACCUM_TIME': ('X123TACC', '[ms] Integration period for the X123'),
@@ -128,25 +145,41 @@ if __name__ == "__main__":
             if fits_label==None:
                 continue
             try:
-                minxss_header[fits_label[0]] = (dataset[ncdf_label][i].values.item(),fits_label[1])
+                minxss_header.append( (fits_label[0], dataset[ncdf_label][i].values.item(), fits_label[1]), end=True)
             except ValueError:
-                minxss_header[fits_label[0]] = ("NaN", fits_label[1]) #DAL could these be empty strings instead?
+                minxss_header.append( (fits_label[0], "NaN", fits_label[1]), end=True)
+            except KeyError:
+                minxss_header.append(
+                    (fits_label[0],("----- " + fits_label[1] + " ").ljust(72,'-')),
+                    end=True
+                )
 
         minxss_header['TELESCOP'] = 'MinXSS-'+str(int(minxss_header['TELESCOP']))
 
-        minxss_header['WCSNAME'] = 'Detector Energy Channel'
-        minxss_header['CTYPE1'] = 'ENER'
-        minxss_header['CDELT1'] = 1
-        minxss_header['CUNIT1'] = ('chan','detector energy channel')
-        minxss_header['CRVAL1'] = 1
-        minxss_header['CRPIX1'] = 1
+        minxss_header.append(
+            ("COMMENT",("----- " + "World Coordinate System" + " ").ljust(72,'-')),
+            end=True
+        )
 
-        minxss_header['WCSNAMEE'] = 'Calibrated Energy'
-        minxss_header['CTYPE1E'] = 'ENER'
-        minxss_header['CDELT1E'] = 0.02975
-        minxss_header['CUNIT1E'] = ('keV', 'kiloelectron-volts')
-        minxss_header['CRVAL1E'] = (-0.17, 'Reference value')
-        minxss_header['CRPIX1E'] = (1, 'Reference pixel')
+        minxss_header.append(('WCSNAME', 'Detector Channel'), end=True)
+
+        minxss_header.append(('CTYPE1', 'ENER'), end=True)
+        minxss_header.append(('CDELT1', 1), end=True)
+        minxss_header.append(('CUNIT1', 'chan', 'detector channel'), end=True)
+        minxss_header.append(('CRVAL1', 1), end=True)
+        minxss_header.append(('CRPIX1', 1), end=True)
+
+        minxss_header.append(('WCSNAMEE', 'Calibrated Energy'), end=True)
+        minxss_header.append(('CTYPE1E', 'ENER'), end=True)
+        minxss_header.append(('CDELT1E', 0.02975), end=True)
+        minxss_header.append(('CUNIT1E', 'keV', 'kiloelectron-volts'), end=True)
+        minxss_header.append(('CRVAL1E', -0.17, 'Reference value'), end=True)
+        minxss_header.append(('CRPIX1E', 1, 'Reference pixel'), end=True)
+
+#DAL: this does not quite work: the checksums are inserted before this comment
+        minxss_header.append(("COMMENT",("----- " + "DATA INTEGRITY" + " ").ljust(72,'-')),
+                             end=True
+        )
 
         minxss_header['DATE-OBS'] = dataset['TIME.ISO'].values[i].decode('utf-8')[:-1] #the '[:-1]' removes the illegal-for-FITS 'Z' at the end of the timestamp
 
