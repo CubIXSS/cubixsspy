@@ -8,34 +8,88 @@ from dateutil.parser import parse as parse_datetime_str
 def create_metadata():
     pass
 
-parser = argparse.ArgumentParser(
-    description='Create FITS files from MinXSS NetCDF dataset',
-    )
-parser.add_argument('dataset',type=str,help='Path to input NetCDF dataset')
-parser.add_argument('output',type=str,help='Directory for output FITS files')
-args = parser.parse_args()
+
+
+def append_section_label(header: fits.Header = None, secTitle: str = '')->fits.Header:
+    header.append(
+        ("COMMENT",(f"----- {secTitle} ").ljust(72,'-')),
+        end=True
+        )
+    return header
+
+def add_wcs_to_header(header: fits.Header = None)->fits.Header:
+    header = append_section_label(header, "WORLD COORDINATE SYSTEM")
+
+    header.append(('WCSNAME', 'Detector Channel'), end=True)
+
+    header.append(('CTYPE1', 'ENER'), end=True)
+    header.append(('CDELT1', 1), end=True)
+    header.append(('CUNIT1', 'chan', 'detector channel'), end=True)
+    header.append(('CRVAL1', 1), end=True)
+    header.append(('CRPIX1', 1), end=True)
+
+    header.append(('WCSNAMEE', 'Calibrated Energy'), end=True)
+    header.append(('CTYPE1E', 'ENER'), end=True)
+    header.append(('CDELT1E', 0.02975), end=True)
+    header.append(('CUNIT1E', 'keV', 'kiloelectron-volts'), end=True)
+    header.append(('CRVAL1E', -0.17, 'Reference value'), end=True)
+    header.append(('CRPIX1E', 1, 'Reference pixel'), end=True)
+    return header
+
+def fixup_header(dataset: xr.Dataset = None, header: fits.Header = None)->fits.Header:
+    header['TELESCOP'] = 'MinXSS-'+str(header['TELESCOP'])
+
+    #the '[:-1]' removes the illegal-for-FITS 'Z' at the end of the timestamp
+    header['DATE-OBS'] = dataset['TIME.ISO'].values[i].decode('utf-8')[:-1]
+
+    header['SPS_X'] = (dataset['SPS_X_HK'].values[i]/10000*3, '[deg] Measured relative sun position')
+    header['SPS_Y'] = (dataset['SPS_Y_HK'].values[i]/10000*3, '[deg] Measured relative sun position')
+
+    header['SPS_DAT1'] = (int(dataset['SPS_DATA_SCI'][i].values[0]), '[DN] total signal in SPS diode 1')
+    header['SPS_DAT2'] = (int(dataset['SPS_DATA_SCI'][i].values[1]), '[DN] total signal in SPS diode 2')
+    header['SPS_DAT3'] = (int(dataset['SPS_DATA_SCI'][i].values[2]), '[DN] total signal in SPS diode 3')
+    header['SPS_DAT4'] = (int(dataset['SPS_DATA_SCI'][i].values[3]), '[DN] total signal in SPS diode 4')
+
+    return header
+
+#CONVERSION DICTIONARY
+# "ncdf_to_fits" is a dictionary
+#the keys are the fields of the NetCDF file
+#if a value is None, skip it, otherwise:
+#the values contain a 2- or 3-tuple:
+#the first tuple value is the FITS header keyword
+#the second tuple value is the comment for that FITS keyword
+#the third tuple value, if any value is present, causes the value to
+# be written as an int
+
+#For FITS keywords that are calculated from other quantities and don't
+#correspond directly to NetCDF fields:
+#If the FITS keyword is "COMMENT", it creates a  comment field that sets a keyword section header
+#Otherwise, it adds a placeholder FITS value and comment.
+#the placeholders should be taken care of in fixup_header() above.
+
 
 ncdf_to_fits = {
-    'FLIGHT_MODEL': ('TELESCOP', 'MinXSS Flight Model'),
+    'FLIGHT_MODEL': ('TELESCOP', 'MinXSS Flight Model','int'),
     'DATE': ('DATE-OBS', 'Placeholder'),
     'COMMENT': ('COMMENT', 'SPACECRAFT HOUSEKEEPING'),
-    'SPACECRAFT_MODE': ('SCMODE', 'Spacecraft Mode'),
-    'ADCS_MODE': ('ADCSMODE', 'ADCS_MODE'),
-    'ECLIPSE': ('ECLIPSE', 'Spacecraft in eclipse'),
-    'RADIO_TRANSMITTED': ('RDO_TX', 'Number of bytes transmitted by flight radio'),
-    'RADIO_RECEIVED': ('RDO_RX', 'Number of bytes received by flight radio'),
+    'SPACECRAFT_MODE': ('SCMODE', 'Spacecraft Mode','int'),
+    'ADCS_MODE': ('ADCSMODE', 'ADCS_MODE','int'),
+    'ECLIPSE': ('ECLIPSE', 'Spacecraft in eclipse','int'),
+    'RADIO_TRANSMITTED': ('RDO_TX', 'Number of bytes transmitted by flight radio','int'),
+    'RADIO_RECEIVED': ('RDO_RX', 'Number of bytes received by flight radio','int'),
     'EPS_5V_CUR': ('EPS_CUR', '[mA] Current draw on the X123 5V line'),
     'EPS_5V_VOLT': ('EPS_VOLT', '[V] Voltage of the X123 5V line'),
     'SPS_XPS_PWR_3V': ('PWR_3V', '[V] Measured on 3V line into SPS/XP'),
     'SPS_XPS_PWR_A5V': ('PWR_A5V', '[V] Measured (analog) on 5V line into SPS/XP'),
     'SPS_XPS_PWR_D5V': ('PWR_D5V', '[V] Measured (digital) on 5V line into SPS/XP'),
-    'SWITCH_SPS': ('SW_SPS', 'SPS/XP is powered off (0) or on (1)'),
-    'SWITCH_ADCS': ('SW_ADCS', 'ADCS is powered off (0) or on (1)'),
-    'SWITCH_BATTERY_HEATER': ('SW_BHTR', 'Battery heater is powered off (0) or on (1)'),
+    'SWITCH_SPS': ('SW_SPS', 'SPS/XP is powered off (0) or on (1)','int'),
+    'SWITCH_ADCS': ('SW_ADCS', 'ADCS is powered off (0) or on (1)','int'),
+    'SWITCH_BATTERY_HEATER': ('SW_BHTR', 'Battery heater is powered off (0) or on (1)','int'),
 #DAL I get mostly -1 values for ATT_GOOD, which is not documented
 
     'COMMENTa': ('COMMENT', 'ATTITUDE-EPHEMERIS'),
-    'MEASURED_ATTITUDE_VALID': ('ATT_GOOD', 'ADCS attitude knowledge flag'), #'is invalid (0) or valid (1)'),
+    'MEASURED_ATTITUDE_VALID': ('ATT_GOOD', 'ADCS attitude knowledge flag','int'), #'is invalid (0) or valid (1)'),
     'XACT_WHEEL1_MEASURED_SPEED': ('XACTRRS1', '[rad/s] Speed of the reaction wheels'),
     'XACT_WHEEL2_MEASURED_SPEED': ('XACTRRS2', '[rad/s] Speed of the reaction wheels'),
     'XACT_WHEEL3_MEASURED_SPEED': ('XACTRRS2', '[rad/s] Speed of the reaction wheels'),
@@ -59,13 +113,13 @@ ncdf_to_fits = {
     'SUN_RIGHT_ASCENSION': ('SUN_RA', '[deg] Relative Angle to Sun'),
     'SUN_DECLINATION': ('SUN_DEC', '[deg] Relative Angle to Sun'),
     'EARTH_SUN_DISTANCE': ('DSUN_OBS', '[au] Distance from satellite to Sun center'),#DAL check: to center? is DSUN_OBS supposed to be in AU?
-    'SPACECRAFT_IN_SAA': ('IN_SAA', 'Spacecraft in the South Atlantic Anomaly?'),
+    'SPACECRAFT_IN_SAA': ('IN_SAA', 'Spacecraft in the South Atlantic Anomaly?','int'),
 
     'COMMENTb': ('COMMENT', 'SUN POSITION SENSOR (SPS)'),
     'SPS_XPS_TEMPERATURE': ('SPS_TEMP', '[degC] Temperature measured on SPS power board'),
     'SPS_DARK_DATA_HK': ('SPS_DKHK', '[DN/s] SPS dark diode reading via housekeeping'),
-    'SPS_DARK_DATA_SCI': ('SPS_DKSC', '[DN] SPS dark diode total signal'),
-    'SPS_SUM_HK': ('SPS_SMHK', '[fC/s] Sum of the four fine sun sensor diodes'),
+    'SPS_DARK_DATA_SCI': ('SPS_DKSC', '[DN] SPS dark diode total signal','int'),
+    'SPS_SUM_HK': ('SPS_SMHK', '[fC/s] Sum of the four fine sun sensor diodes','int'),
 'SPS_XP_INTEGRATION_TIME': None, #DAL: this is not in the documentation
     'SPS_X_HK': ('SPS_XHK', 'Measured relative sun position (dimensionless)'),
     'SPS_Y_HK': ('SPS_YHK', 'Measured relative sun position (dimensionless)'),
@@ -82,24 +136,24 @@ ncdf_to_fits = {
 
     'COMMENTc': ('COMMENT', 'X-RAY PHOTOMETER (XP)'),
     'XPS_DATA_HK': ('XPS_HK', '[DN/s] XP measurement via housekeeping'),
-    'XPS_DATA_SCI': ('XPS_SCI', '[DN] XP measurement over its integration time'),
+    'XPS_DATA_SCI': ('XPS_SCI', '[DN] XP measurement over its integration time','int'),
 
     'COMMENTd': ('COMMENT', 'X-RAY SPECTROMETER (X123)'),
     'X123_BOARD_TEMPERATURE': ('X123BTMP', '[degC] Temperature of the X123 electronics box'),
     'X123_DETECTOR_TEMPERATURE': ('X123DTMP', '[degC] Temperature of the X123 detector'),
-    'X123_ACCUM_TIME': ('X123TACC', '[ms] Integration period for the X123'),
-    'X123_LIVE_TIME': ('X123TALV', '[ms] Measured slow counter live time'),
+    'X123_ACCUM_TIME': ('X123TACC', '[ms] Integration period for the X123','int'),
+    'X123_LIVE_TIME': ('X123TALV', '[ms] Measured slow counter live time','int'),
     'X123_REAL_TIME': ('X123TRL', '[ms] Measured slow counter real time'),
     'X123_CMP_INFO': ('X123COMP', 'Information from the X123 processor'),
     'X123_FLAGS': ('X123FLGS', 'Flags set by the X123 processor'),
     'X123_READ_ERRORS': ('X123RERR', 'Read errors detected by the X123 processor'),
     'X123_WRITE_ERRORS': ('X123WERR', 'Write errors detected by the X123 processor'),
-    'X123_GP_COUNT': ('X123GPCT', 'X123 General Purpose Counter'),
+    'X123_GP_COUNT': ('X123GPCT', 'X123 General Purpose Counter','int'),
     'X123_HIGH_VOLTAGE': ('X123HV', 'High Voltage applied across the X123 SDD'),
-    'X123_RADIO_FLAG': ('X123RDO', 'Flight radio transmitting during integration?'),
-    'X123_SPECT_LEN': ('X123SLEN', 'Length of the spectrum (in bytes) from the X123'),
-    'X123_FAST_COUNT': ('X123FAST', 'Total counts in X123 fast counter'),
-    'X123_SLOW_COUNT': ('X123SLOW', 'Total counts in X123 slow counter'),
+    'X123_RADIO_FLAG': ('X123RDO', 'Flight radio transmitting during integration?','int'),
+    'X123_SPECT_LEN': ('X123SLEN', 'Length of the spectrum (in bytes) from the X123','int'),
+    'X123_FAST_COUNT': ('X123FAST', 'Total counts in X123 fast counter','int'),
+    'X123_SLOW_COUNT': ('X123SLOW', 'Total counts in X123 slow counter','int'),
 'X123_SPECTRUM': None, #DAL leave as None--don't put the data in the header!
 #DAL: this takes some special consideration to pull it of the byte string
 #    'TIME.ISO': ('DATE-OBS', 'Date and time of observation, ISO format'),
@@ -116,6 +170,14 @@ ncdf_to_fits = {
 
 if __name__ == "__main__":
     N = 10
+
+    parser = argparse.ArgumentParser(
+        description='Create FITS files from MinXSS NetCDF dataset',
+    )
+    parser.add_argument('dataset',type=str,help='Path to input NetCDF dataset')
+    parser.add_argument('output',type=str,help='Directory for output FITS files')
+    args = parser.parse_args()
+
     source_path = args.dataset
     out_path = args.output
     os.makedirs(out_path, exist_ok=True)
@@ -141,59 +203,35 @@ if __name__ == "__main__":
         #that have values of None.  It will do it in the order
         #specified above because dictionaries in Python maintain
         #insertion order starting from Python 3.7.
+
+        #Process the dataset according to the rules in the ncdf_to_fits dictionary
         for ncdf_label,fits_label in ncdf_to_fits.items():
             if fits_label==None:
                 continue
             try:
-                minxss_header.append( (fits_label[0], dataset[ncdf_label][i].values.item(), fits_label[1]), end=True)
+                if len(fits_label)==2:
+                    minxss_header.append( (fits_label[0], dataset[ncdf_label][i].values.item(), fits_label[1]), end=True)
+                if len(fits_label)==3:
+                    minxss_header.append( (fits_label[0], int(dataset[ncdf_label][i].values.item()), fits_label[1]), end=True)
             except ValueError:
                 minxss_header.append( (fits_label[0], "NaN", fits_label[1]), end=True)
             except KeyError:
-                minxss_header.append(
-                    (fits_label[0],("----- " + fits_label[1] + " ").ljust(72,'-')),
-                    end=True
-                )
+                if fits_label[0] == 'COMMENT':
+                    minxss_header = append_section_label(minxss_header,fits_label[1])
+                else:
+                    minxss_header.append(
+                        (fits_label[0],("----- " + fits_label[1] + " ").ljust(72,'-')),
+                        end=True
+                        )
 
-        minxss_header['TELESCOP'] = 'MinXSS-'+str(int(minxss_header['TELESCOP']))
+        minxss_header =  add_wcs_to_header(minxss_header)
 
-        minxss_header.append(
-            ("COMMENT",("----- " + "World Coordinate System" + " ").ljust(72,'-')),
-            end=True
-        )
-
-        minxss_header.append(('WCSNAME', 'Detector Channel'), end=True)
-
-        minxss_header.append(('CTYPE1', 'ENER'), end=True)
-        minxss_header.append(('CDELT1', 1), end=True)
-        minxss_header.append(('CUNIT1', 'chan', 'detector channel'), end=True)
-        minxss_header.append(('CRVAL1', 1), end=True)
-        minxss_header.append(('CRPIX1', 1), end=True)
-
-        minxss_header.append(('WCSNAMEE', 'Calibrated Energy'), end=True)
-        minxss_header.append(('CTYPE1E', 'ENER'), end=True)
-        minxss_header.append(('CDELT1E', 0.02975), end=True)
-        minxss_header.append(('CUNIT1E', 'keV', 'kiloelectron-volts'), end=True)
-        minxss_header.append(('CRVAL1E', -0.17, 'Reference value'), end=True)
-        minxss_header.append(('CRPIX1E', 1, 'Reference pixel'), end=True)
-
-#DAL: this does not quite work: the checksums are inserted before this comment
-        minxss_header.append(("COMMENT",("----- " + "DATA INTEGRITY" + " ").ljust(72,'-')),
-                             end=True
-        )
-
-        minxss_header['DATE-OBS'] = dataset['TIME.ISO'].values[i].decode('utf-8')[:-1] #the '[:-1]' removes the illegal-for-FITS 'Z' at the end of the timestamp
-
-        minxss_header['SPS_X'] = (dataset['SPS_X_HK'].values[i]/10000*3, '[deg] Measured relative sun position')
-        minxss_header['SPS_Y'] = (dataset['SPS_Y_HK'].values[i]/10000*3, '[deg] Measured relative sun position')
-
-        minxss_header['SPS_DAT1'] = (dataset['SPS_DATA_SCI'][i].values[0], '[DN] total signal in SPS diode 1')
-        minxss_header['SPS_DAT2'] = (dataset['SPS_DATA_SCI'][i].values[1], '[DN] total signal in SPS diode 2')
-        minxss_header['SPS_DAT3'] = (dataset['SPS_DATA_SCI'][i].values[2], '[DN] total signal in SPS diode 3')
-        minxss_header['SPS_DAT4'] = (dataset['SPS_DATA_SCI'][i].values[3], '[DN] total signal in SPS diode 4')
+        minxss_header = fixup_header(dataset, minxss_header)
 
 
         hdul = fits.HDUList([fits.PrimaryHDU(data=dataset['X123_SPECTRUM'][i].values,header=minxss_header)])
-        hdul.writeto(os.path.join(this_out_dir, out_filename), overwrite=True, checksum=True)
+        hdul.writeto(os.path.join(this_out_dir, out_filename), overwrite=True, checksum=False)
+        #don't need a HDU CHECKSUM, and already have X123SLOW which is the DATASUM.
         hdul.close()
 
     dataset.close()
