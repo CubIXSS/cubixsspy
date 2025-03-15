@@ -5,11 +5,6 @@ from astropy.io import fits
 from tqdm import tqdm
 from dateutil.parser import parse as parse_datetime_str
 
-def create_metadata():
-    pass
-
-
-
 def append_section_label(header: fits.Header = None, secTitle: str = '')->fits.Header:
     header.append(
         ("COMMENT",(f"----- {secTitle} ").ljust(72,'-')),
@@ -86,10 +81,8 @@ ncdf_to_fits = {
     'SWITCH_SPS': ('SW_SPS', 'SPS/XP is powered off (0) or on (1)','int'),
     'SWITCH_ADCS': ('SW_ADCS', 'ADCS is powered off (0) or on (1)','int'),
     'SWITCH_BATTERY_HEATER': ('SW_BHTR', 'Battery heater is powered off (0) or on (1)','int'),
-#DAL I get mostly -1 values for ATT_GOOD, which is not documented
-
     'COMMENTa': ('COMMENT', 'ATTITUDE-EPHEMERIS'),
-    'MEASURED_ATTITUDE_VALID': ('ATT_GOOD', 'ADCS attitude knowledge flag','int'), #'is invalid (0) or valid (1)'),
+    'MEASURED_ATTITUDE_VALID': ('ATT_GOOD', 'ADCS attitude knowledge flag','int'),
     'XACT_WHEEL1_MEASURED_SPEED': ('XACTRRS1', '[rad/s] Speed of the reaction wheels'),
     'XACT_WHEEL2_MEASURED_SPEED': ('XACTRRS2', '[rad/s] Speed of the reaction wheels'),
     'XACT_WHEEL3_MEASURED_SPEED': ('XACTRRS2', '[rad/s] Speed of the reaction wheels'),
@@ -120,19 +113,15 @@ ncdf_to_fits = {
     'SPS_DARK_DATA_HK': ('SPS_DKHK', '[DN/s] SPS dark diode reading via housekeeping'),
     'SPS_DARK_DATA_SCI': ('SPS_DKSC', '[DN] SPS dark diode total signal','int'),
     'SPS_SUM_HK': ('SPS_SMHK', '[fC/s] Sum of the four fine sun sensor diodes','int'),
-'SPS_XP_INTEGRATION_TIME': None, #DAL: this is not in the documentation
+    'SPS_XP_INTEGRATION_TIME': ('SPS_INT', '-*-*-*-- PLACEHOLDER -*-*-*-*-*-*-*-*-*-*-*-', 'int'), #DAL: need description from James. Is not in the documentation
     'SPS_X_HK': ('SPS_XHK', 'Measured relative sun position (dimensionless)'),
     'SPS_Y_HK': ('SPS_YHK', 'Measured relative sun position (dimensionless)'),
     'SPS_X_DEG': ('SPS_X', 'Placeholder'),
     'SPS_Y_DEG': ('SPS_Y', 'Placeholder'),
-#DAL SPS_X_DEG and SPS_Y_DEG are not present, but could be added with the formula in the docs
-'SPS_DATA_SCI': None, #DAL Think about how we want to do this. Four keywords SPS_DAT1 etc? As an extension (seems silly for 32 bytes)?
     'SPSD1': ('SPS_DAT1', 'Placeholder'),
     'SPSD2': ('SPS_DAT2', 'Placeholder'),
     'SPSD3': ('SPS_DAT3', 'Placeholder'),
     'SPSD4': ('SPS_DAT4', 'Placeholder'),
-
-    #DAL XPS_FOV_MAP not present
 
     'COMMENTc': ('COMMENT', 'X-RAY PHOTOMETER (XP)'),
     'XPS_DATA_HK': ('XPS_HK', '[DN/s] XP measurement via housekeeping'),
@@ -154,18 +143,17 @@ ncdf_to_fits = {
     'X123_SPECT_LEN': ('X123SLEN', 'Length of the spectrum (in bytes) from the X123','int'),
     'X123_FAST_COUNT': ('X123FAST', 'Total counts in X123 fast counter','int'),
     'X123_SLOW_COUNT': ('X123SLOW', 'Total counts in X123 slow counter','int'),
-'X123_SPECTRUM': None, #DAL leave as None--don't put the data in the header!
-#DAL: this takes some special consideration to pull it of the byte string
-#    'TIME.ISO': ('DATE-OBS', 'Date and time of observation, ISO format'),
-'TIME.HUMAN': None,
-'TIME.YYYYMMDD': None,
-'TIME.YYYYDOY': None,
-'TIME.HHMMSS': None,
-'TIME.SOD': None,
-'TIME.FOD': None,
-'TIME.JD': None,
-'TIME.TAI': None,
-'TIME.SPACECRAFTGPSFORMAT': None,
+    'X123_SPECTRUM': None, #This is the FITS array data
+    'TIME.ISO': None, #this takes some special consideration to pull it of the byte string
+    'TIME.HUMAN': None,
+    'TIME.YYYYMMDD': None,
+    'TIME.YYYYDOY': None,
+    'TIME.HHMMSS': None,
+    'TIME.SOD': None,
+    'TIME.FOD': None,
+    'TIME.JD': None,
+    'TIME.TAI': None,
+    'TIME.SPACECRAFTGPSFORMAT': None,
 }
 
 if __name__ == "__main__":
@@ -204,7 +192,6 @@ if __name__ == "__main__":
         #specified above because dictionaries in Python maintain
         #insertion order starting from Python 3.7.
 
-        #Process the dataset according to the rules in the ncdf_to_fits dictionary
         for ncdf_label,fits_label in ncdf_to_fits.items():
             if fits_label==None:
                 continue
@@ -213,18 +200,18 @@ if __name__ == "__main__":
                     minxss_header.append( (fits_label[0], dataset[ncdf_label][i].values.item(), fits_label[1]), end=True)
                 if len(fits_label)==3:
                     minxss_header.append( (fits_label[0], int(dataset[ncdf_label][i].values.item()), fits_label[1]), end=True)
-            except ValueError:
+            except ValueError: #FITS headers can't have floating-point NaNs, they generate a ValueError. Make a string.
                 minxss_header.append( (fits_label[0], "NaN", fits_label[1]), end=True)
-            except KeyError:
+            except KeyError: #If the asked-for FITS header is not in the NetCDF file
                 if fits_label[0] == 'COMMENT':
                     minxss_header = append_section_label(minxss_header,fits_label[1])
-                else:
+                else: #this should be the Placeholder values
                     minxss_header.append(
                         (fits_label[0],("----- " + fits_label[1] + " ").ljust(72,'-')),
                         end=True
                         )
 
-        minxss_header =  add_wcs_to_header(minxss_header)
+        minxss_header = add_wcs_to_header(minxss_header)
 
         minxss_header = fixup_header(dataset, minxss_header)
 
