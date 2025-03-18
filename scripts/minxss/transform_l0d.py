@@ -85,7 +85,7 @@ ncdf_to_fits = {
     'MEASURED_ATTITUDE_VALID': ('ATT_GOOD', 'ADCS attitude knowledge flag','int'),
     'XACT_WHEEL1_MEASURED_SPEED': ('XACTRRS1', '[rad/s] Speed of the reaction wheels'),
     'XACT_WHEEL2_MEASURED_SPEED': ('XACTRRS2', '[rad/s] Speed of the reaction wheels'),
-    'XACT_WHEEL3_MEASURED_SPEED': ('XACTRRS2', '[rad/s] Speed of the reaction wheels'),
+    'XACT_WHEEL3_MEASURED_SPEED': ('XACTRRS3', '[rad/s] Speed of the reaction wheels'),
     'ATTITUDE_QUATERNION1': ('ATTQUAT1', 'Attitude Quaternion 1'),
     'ATTITUDE_QUATERNION2': ('ATTQUAT2', 'Attitude Quaternion 2'),
     'ATTITUDE_QUATERNION3': ('ATTQUAT3', 'Attitude Quaternion 3'),
@@ -113,7 +113,7 @@ ncdf_to_fits = {
     'SPS_DARK_DATA_HK': ('SPS_DKHK', '[DN/s] SPS dark diode reading via housekeeping'),
     'SPS_DARK_DATA_SCI': ('SPS_DKSC', '[DN] SPS dark diode total signal','int'),
     'SPS_SUM_HK': ('SPS_SMHK', '[fC/s] Sum of the four fine sun sensor diodes','int'),
-    'SPS_XP_INTEGRATION_TIME': ('SPS_INT', '-*-*-*-- PLACEHOLDER -*-*-*-*-*-*-*-*-*-*-*-', 'int'), #DAL: need description from James. Is not in the documentation
+    'SPS_XP_INTEGRATION_TIME': ('SPS_INT', '[s] SPS Commanded integration time', 'int'),
     'SPS_X_HK': ('SPS_XHK', 'Measured relative sun position (dimensionless)'),
     'SPS_Y_HK': ('SPS_YHK', 'Measured relative sun position (dimensionless)'),
     'SPS_X_DEG': ('SPS_X', 'Placeholder'),
@@ -132,7 +132,7 @@ ncdf_to_fits = {
     'X123_DETECTOR_TEMPERATURE': ('X123DTMP', '[degC] Temperature of the X123 detector'),
     'X123_ACCUM_TIME': ('X123TACC', '[ms] Integration period for the X123','int'),
     'X123_LIVE_TIME': ('X123TALV', '[ms] Measured slow counter live time','int'),
-    'X123_REAL_TIME': ('X123TRL', '[ms] Measured slow counter real time'),
+    'X123_REAL_TIME': ('X123TRL', '[ms] Measured slow counter real time','int'),
     'X123_CMP_INFO': ('X123COMP', 'Information from the X123 processor'),
     'X123_FLAGS': ('X123FLGS', 'Flags set by the X123 processor'),
     'X123_READ_ERRORS': ('X123RERR', 'Read errors detected by the X123 processor'),
@@ -144,7 +144,7 @@ ncdf_to_fits = {
     'X123_FAST_COUNT': ('X123FAST', 'Total counts in X123 fast counter','int'),
     'X123_SLOW_COUNT': ('X123SLOW', 'Total counts in X123 slow counter','int'),
     'X123_SPECTRUM': None, #This is the FITS array data
-    'TIME.ISO': None, #this takes some special consideration to pull it of the byte string
+    'TIME.ISO': None, #this requires some extra work to pull it from the byte string
     'TIME.HUMAN': None,
     'TIME.YYYYMMDD': None,
     'TIME.YYYYDOY': None,
