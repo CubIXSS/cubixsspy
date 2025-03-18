@@ -37,8 +37,12 @@ def fixup_header(dataset: xr.Dataset = None, header: fits.Header = None)->fits.H
     #the '[:-1]' removes the illegal-for-FITS 'Z' at the end of the timestamp
     header['DATE-OBS'] = dataset['TIME.ISO'].values[i].decode('utf-8')[:-1]
 
-    header['SPS_X'] = (dataset['SPS_X_HK'].values[i]/10000*3, '[deg] Measured relative sun position')
-    header['SPS_Y'] = (dataset['SPS_Y_HK'].values[i]/10000*3, '[deg] Measured relative sun position')
+    try:
+        header['SPS_X'] = (dataset['SPS_X_HK'].values[i]/10000*3, '[deg] Measured relative sun position')
+        header['SPS_Y'] = (dataset['SPS_Y_HK'].values[i]/10000*3, '[deg] Measured relative sun position')
+    except ValueError:
+        header['SPS_X'] = ("NaN", '[deg] Measured relative sun position')
+        header['SPS_Y'] = ("NaN", '[deg] Measured relative sun position')
 
     header['SPS_DAT1'] = (int(dataset['SPS_DATA_SCI'][i].values[0]), '[DN] total signal in SPS diode 1')
     header['SPS_DAT2'] = (int(dataset['SPS_DATA_SCI'][i].values[1]), '[DN] total signal in SPS diode 2')
