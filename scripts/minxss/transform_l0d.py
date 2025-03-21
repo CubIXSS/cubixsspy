@@ -1,6 +1,7 @@
 import os, sys, argparse
 
 import xarray as xr
+import numpy as np
 from astropy.io import fits
 from tqdm import tqdm
 from dateutil.parser import parse as parse_datetime_str
@@ -232,8 +233,10 @@ if __name__ == "__main__":
 
         minxss_header = fixup_header(dataset, minxss_header)
 
+#        fits.CompImageHDU(dataset['X123_SPECTRUM'][i].values,minxss_header,compression_type='RICE_1').writeto(os.path.join(this_out_dir, out_filename), overwrite=True, checksum=False)
 
-        hdul = fits.HDUList([fits.PrimaryHDU(data=dataset['X123_SPECTRUM'][i].values,header=minxss_header)])
+#        hdul = fits.HDUList([fits.PrimaryHDU(data=dataset['X123_SPECTRUM'][i].values.astype(np.uint16),header=minxss_header)])
+        hdul = fits.HDUList([fits.PrimaryHDU(data=None,header=minxss_header)])
         hdul.writeto(os.path.join(this_out_dir, out_filename), overwrite=True, checksum=False)
         #don't need a HDU CHECKSUM, and already have X123SLOW which is the DATASUM.
         hdul.close()
