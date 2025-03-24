@@ -1,6 +1,5 @@
 import os, sys, argparse
-
-import xarray as xr
+from scipy.io import readsav
 import numpy as np
 from astropy.io import fits
 from tqdm import tqdm
@@ -45,29 +44,29 @@ def add_wcs_to_header(header: fits.Header = None)->fits.Header:
     header.append(('CRPIX1E', 1, 'Reference pixel'), end=True)
     return header
 
-def fixup_header(dataset: xr.Dataset = None, header: fits.Header = None)->fits.Header:
+def fixup_header(dataset: np.record = None, header: fits.Header = None)->fits.Header:
     header['TELESCOP'] = 'MinXSS-'+str(header['TELESCOP'])
 
     #the '[:-1]' removes the illegal-for-FITS 'Z' at the end of the timestamp
-    header['DATE-OBS'] = dataset['TIME.ISO'].values[i].decode('utf-8')[:-1]
+    header['DATE-OBS'] = dataset['TIME'][i]['ISO'].item().decode('utf-8')[:-1]
 
     try:
-        header['SPS_X'] = (dataset['SPS_X_HK'].values[i]/10000*3, '[deg] Measured relative sun position')
-        header['SPS_Y'] = (dataset['SPS_Y_HK'].values[i]/10000*3, '[deg] Measured relative sun position')
+        header.set('SPS_X', dataset['SPS_X_HK'][i].item()/10000*3, '[deg] Measured relative sun position', after='SPS_YHK')
+        header.set('SPS_Y', dataset['SPS_Y_HK'][i].item()/10000*3, '[deg] Measured relative sun position', after='SPS_X')
     except ValueError:
         header['SPS_X'] = ("NaN", '[deg] Measured relative sun position')
         header['SPS_Y'] = ("NaN", '[deg] Measured relative sun position')
 
-    header['SPS_DAT1'] = (int(dataset['SPS_DATA_SCI'][i].values[0]), '[DN] total signal in SPS diode 1')
-    header['SPS_DAT2'] = (int(dataset['SPS_DATA_SCI'][i].values[1]), '[DN] total signal in SPS diode 2')
-    header['SPS_DAT3'] = (int(dataset['SPS_DATA_SCI'][i].values[2]), '[DN] total signal in SPS diode 3')
-    header['SPS_DAT4'] = (int(dataset['SPS_DATA_SCI'][i].values[3]), '[DN] total signal in SPS diode 4')
+    header.set('SPS_DAT1', int(dataset['SPS_DATA_SCI'][i][0].item()), '[DN] total signal in SPS diode 1', after='SPS_Y')
+    header.set('SPS_DAT2', int(dataset['SPS_DATA_SCI'][i][1].item()), '[DN] total signal in SPS diode 2', after='SPS_DAT1')
+    header.set('SPS_DAT3', int(dataset['SPS_DATA_SCI'][i][2].item()), '[DN] total signal in SPS diode 3', after='SPS_DAT2')
+    header.set('SPS_DAT4', int(dataset['SPS_DATA_SCI'][i][3].item()), '[DN] total signal in SPS diode 4', after='SPS_DAT3')
 
     return header
 
 #CONVERSION DICTIONARY
-# "ncdf_to_fits" is a dictionary
-#the keys are the fields of the NetCDF file
+# "sav_to_fits" is a dictionary
+#the keys are the fields of the IDL sav file
 #if a value is None, skip it, otherwise:
 #the values contain a 2- or 3-tuple:
 #the first tuple value is the FITS header keyword
@@ -76,13 +75,13 @@ def fixup_header(dataset: xr.Dataset = None, header: fits.Header = None)->fits.H
 # be written as an int
 
 #For FITS keywords that are calculated from other quantities and don't
-#correspond directly to NetCDF fields:
+#correspond directly to sav file fields:
 #If the FITS keyword is "COMMENT", it creates a  comment field that sets a keyword section header
 #Otherwise, it adds a placeholder FITS value and comment.
 #the placeholders should be taken care of in fixup_header() above.
 
 
-ncdf_to_fits = {
+sav_to_fits = {
     'FLIGHT_MODEL': ('TELESCOP', 'MinXSS Flight Model','int'),
     'DATE': ('DATE-OBS', 'Placeholder'),
     'COMMENT': ('COMMENT', 'SPACECRAFT HOUSEKEEPING'),
@@ -162,25 +161,16 @@ ncdf_to_fits = {
     'X123_FAST_COUNT': ('X123FAST', 'Total counts in X123 fast counter','int'),
     'X123_SLOW_COUNT': ('X123SLOW', 'Total counts in X123 slow counter','int'),
     'X123_SPECTRUM': None, #This is the FITS array data
-    'TIME.ISO': None, #this requires some extra work to pull it from the byte string
-    'TIME.HUMAN': None,
-    'TIME.YYYYMMDD': None,
-    'TIME.YYYYDOY': None,
-    'TIME.HHMMSS': None,
-    'TIME.SOD': None,
-    'TIME.FOD': None,
-    'TIME.JD': None,
-    'TIME.TAI': None,
-    'TIME.SPACECRAFTGPSFORMAT': None,
+    'TIME': None, #this requires some extra work to pull it from the byte string
 }
 
 if __name__ == "__main__":
     N = 10
 
     parser = argparse.ArgumentParser(
-        description='Create FITS files from MinXSS NetCDF dataset',
+        description='Create FITS files from MinXSS IDL savfile dataset',
     )
-    parser.add_argument('dataset',type=str,help='Path to input NetCDF dataset')
+    parser.add_argument('dataset',type=str,help='Path to input savfile dataset')
     parser.add_argument('output',type=str,help='Directory for output FITS files')
     args = parser.parse_args()
 
@@ -188,16 +178,17 @@ if __name__ == "__main__":
     out_path = args.output
     os.makedirs(out_path, exist_ok=True)
 
-    dataset = xr.open_dataset(source_path)
+    savdata = readsav(source_path)
+    dataset = savdata[list(savdata)[0]]
 
     # Accessing variables
-    print("Variables in the file:", list(dataset.data_vars))
+    print("Variables in the file:", list(dataset.dtype.names))
 
-    num_records = dataset['X123_SPECTRUM'].values.shape[0]
+    num_records = dataset['X123_SPECTRUM'].shape[0]
     print(f"There are {num_records} records")
 
     for i in tqdm(range(min(num_records, N))):
-        dt = parse_datetime_str(dataset['TIME.ISO'][i].values.item())
+        dt = parse_datetime_str(dataset['TIME'][i]['iso'][0])
         out_filename = f"MINXSS1_L0d_{dt.strftime('%Y%m%dT%H%M%S')}_v1.fits"
         this_out_dir= os.path.join(out_path, f"{dt.year:04d}/{dt.month:02d}/{dt.day:02d}")
         os.makedirs(this_out_dir, exist_ok=True)
@@ -210,24 +201,26 @@ if __name__ == "__main__":
         #specified above because dictionaries in Python maintain
         #insertion order starting from Python 3.7.
 
-        for ncdf_label,fits_label in ncdf_to_fits.items():
+        for sav_label,fits_label in sav_to_fits.items():
             if fits_label==None:
                 continue
             try:
                 if len(fits_label)==2:
-                    minxss_header.append( (fits_label[0], dataset[ncdf_label][i].values.item(), fits_label[1]), end=True)
+                    minxss_header.append( (fits_label[0], dataset[sav_label][i].item(), fits_label[1]), end=True)
                 if len(fits_label)==3:
-                    minxss_header.append( (fits_label[0], int(dataset[ncdf_label][i].values.item()), fits_label[1]), end=True)
-            except ValueError: #FITS headers can't have floating-point NaNs, they generate a ValueError. Make a string.
-                minxss_header.append( (fits_label[0], "NaN", fits_label[1]), end=True)
-            except KeyError: #If the asked-for FITS header is not in the NetCDF file
+                    minxss_header.append( (fits_label[0], int(dataset[sav_label][i].item()), fits_label[1]), end=True)
+            except ValueError: #Handle COMMENTs, Placeholders, and NaNs
                 if fits_label[0] == 'COMMENT':
                     minxss_header = append_section_label(minxss_header,fits_label[1])
-                else: #this should be the Placeholder values
+                elif fits_label[1] == 'Placeholder':
                     minxss_header.append(
                         (fits_label[0],("----- " + fits_label[1] + " ").ljust(72,'-')),
                         end=True
                         )
+                elif np.isnan(dataset[sav_label][i].item()):
+                    minxss_header.append( (fits_label[0], "NaN", fits_label[1]), end=True)
+                else:
+                    print(f"ValueError in {sav_label}, value is {dataset[sav_label][i].item()}")
 
         minxss_header = add_wcs_to_header(minxss_header)
 
@@ -235,10 +228,9 @@ if __name__ == "__main__":
 
 #        fits.CompImageHDU(dataset['X123_SPECTRUM'][i].values,minxss_header,compression_type='RICE_1').writeto(os.path.join(this_out_dir, out_filename), overwrite=True, checksum=False)
 
-#        hdul = fits.HDUList([fits.PrimaryHDU(data=dataset['X123_SPECTRUM'][i].values.astype(np.uint16),header=minxss_header)])
-        hdul = fits.HDUList([fits.PrimaryHDU(data=None,header=minxss_header)])
+        hdul = fits.HDUList([fits.PrimaryHDU(data=dataset['X123_SPECTRUM'][i].astype(np.uint16),header=minxss_header)])
+#        hdul = fits.HDUList([fits.PrimaryHDU(data=None,header=minxss_header)])
         hdul.writeto(os.path.join(this_out_dir, out_filename), overwrite=True, checksum=False)
         #don't need a HDU CHECKSUM, and already have X123SLOW which is the DATASUM.
         hdul.close()
 
-    dataset.close()
