@@ -27,19 +27,18 @@ def add_wcs_to_header(header: fits.Header = None)->fits.Header:
     header.append(('CTYPE1E', 'ENER'), end=True)
     header.append(('CUNIT1E', 'keV', 'kiloelectron-volts'), end=True)
 
-    if header['TELESCOP'] == 1:
-        header.append(('CRVAL1E', -0.17, 'Reference value'), end=True)
-        header.append(('CDELT1E', 0.02975), end=True)
-
-    elif header['TELESCOP'] == 2:
-        header.append(('CRVAL1E', -0.2406, 'Reference value'), end=True)
-        header.append(('CDELT1E', 0.02975), end=True)
-
-    elif header['TELESCOP'] == 3:
-        header.append(('CRVAL1E',-0.0094, 'Reference value'), end=True)
-        header.append(('CDELT1E', 0.01997), end=True)
-    else:
-        print("Did not find valid MinXSS flight model!")
+    match header['TELESCOP']:
+        case 1:
+            header.append(('CRVAL1E', -0.17, 'Reference value'), end=True)
+            header.append(('CDELT1E', 0.02975), end=True)
+        case 2:
+            header.append(('CRVAL1E', -0.2406, 'Reference value'), end=True)
+            header.append(('CDELT1E', 0.02975), end=True)
+        case 3:
+            header.append(('CRVAL1E',-0.0094, 'Reference value'), end=True)
+            header.append(('CDELT1E', 0.01997), end=True)
+        case _:
+            print("Did not find valid MinXSS flight model!")
 
     header.append(('CRPIX1E', 1, 'Reference pixel'), end=True)
     return header
