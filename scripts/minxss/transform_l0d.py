@@ -303,9 +303,23 @@ if __name__ == "__main__":
     num_records = dataset['X123_SPECTRUM'].shape[0]
     print(f"There are {num_records} records")
 
+    match (int(dataset['FLIGHT_MODEL'][0])):
+        case 1:
+            mission='MinXSS1'
+            conversion_dict = sav_to_fits
+        case 2:
+            mission='MinXSS2'
+            conversion_dict = sav_to_fits
+        case 3:
+            mission='DAXSS'
+            conversion_dict = m3sav_to_fits
+        case _:
+            mission='UNKNOWN'
+
     for i in tqdm(range(min(num_records, N))):
-        dt = parse_datetime_str(dataset['TIME'][i]['iso'][0])
-        out_filename = f"MINXSS1_L0d_{dt.strftime('%Y%m%dT%H%M%S')}_v1.fits"
+#        dt = parse_datetime_str(dataset['TIME'][i]['iso'][0])
+        dt = parse_datetime_str(dataset['TIME_ISO'][i])
+        out_filename = f"{mission}_L0d_{dt.strftime('%Y%m%dT%H%M%S')}_v1.fits"
         this_out_dir= os.path.join(out_path, f"{dt.year:04d}/{dt.month:02d}/{dt.day:02d}")
         os.makedirs(this_out_dir, exist_ok=True)
 
@@ -317,7 +331,7 @@ if __name__ == "__main__":
         #specified above because dictionaries in Python maintain
         #insertion order starting from Python 3.7.
 
-        for sav_label,fits_label in sav_to_fits.items():
+        for sav_label,fits_label in conversion_dict.items():
             if fits_label==None:
                 continue
             try:
