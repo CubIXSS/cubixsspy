@@ -44,22 +44,40 @@ def add_wcs_to_header(header: fits.Header = None)->fits.Header:
     return header
 
 def fixup_header(dataset: np.record = None, header: fits.Header = None)->fits.Header:
-    header['TELESCOP'] = 'MinXSS-'+str(header['TELESCOP'])
 
-    #the '[:-1]' removes the illegal-for-FITS 'Z' at the end of the timestamp
-    header['DATE-OBS'] = dataset['TIME'][i]['ISO'].item().decode('utf-8')[:-1]
+    match header['TELESCOP']:
+        case 1 | 2:
+            header['TELESCOP'] = 'MinXSS-'+str(header['TELESCOP'])
+            #the '[:-1]' removes the illegal-for-FITS 'Z' at the end of the timestamp
+            header['DATE-OBS'] = dataset['TIME'][i]['ISO'].item().decode('utf-8')[:-1]
+            try:
+                header.set('SPS_X', dataset['SPS_X_HK'][i].item()/10000*3, '[deg] Measured relative sun position', after='SPS_YHK')
+                header.set('SPS_Y', dataset['SPS_Y_HK'][i].item()/10000*3, '[deg] Measured relative sun position', after='SPS_X')
+            except ValueError:
+                header['SPS_X'] = ("NaN", '[deg] Measured relative sun position')
+                header['SPS_Y'] = ("NaN", '[deg] Measured relative sun position')
 
-    try:
-        header.set('SPS_X', dataset['SPS_X_HK'][i].item()/10000*3, '[deg] Measured relative sun position', after='SPS_YHK')
-        header.set('SPS_Y', dataset['SPS_Y_HK'][i].item()/10000*3, '[deg] Measured relative sun position', after='SPS_X')
-    except ValueError:
-        header['SPS_X'] = ("NaN", '[deg] Measured relative sun position')
-        header['SPS_Y'] = ("NaN", '[deg] Measured relative sun position')
+            header.set('SPS_DAT1', int(dataset['SPS_DATA_SCI'][i][0].item()), '[DN] total signal in SPS diode 1', after='SPS_Y')
+            header.set('SPS_DAT2', int(dataset['SPS_DATA_SCI'][i][1].item()), '[DN] total signal in SPS diode 2', after='SPS_DAT1')
+            header.set('SPS_DAT3', int(dataset['SPS_DATA_SCI'][i][2].item()), '[DN] total signal in SPS diode 3', after='SPS_DAT2')
+            header.set('SPS_DAT4', int(dataset['SPS_DATA_SCI'][i][3].item()), '[DN] total signal in SPS diode 4', after='SPS_DAT3')
 
-    header.set('SPS_DAT1', int(dataset['SPS_DATA_SCI'][i][0].item()), '[DN] total signal in SPS diode 1', after='SPS_Y')
-    header.set('SPS_DAT2', int(dataset['SPS_DATA_SCI'][i][1].item()), '[DN] total signal in SPS diode 2', after='SPS_DAT1')
-    header.set('SPS_DAT3', int(dataset['SPS_DATA_SCI'][i][2].item()), '[DN] total signal in SPS diode 3', after='SPS_DAT2')
-    header.set('SPS_DAT4', int(dataset['SPS_DATA_SCI'][i][3].item()), '[DN] total signal in SPS diode 4', after='SPS_DAT3')
+        case 3:
+            header['TELESCOP'] = 'MinXSS-'+str(header['TELESCOP'])
+            header['DATE-OBS'] = header['DATE-OBS'][:-1] #DAL should remove this comment, but put in here to check with fitsverify
+            try:
+                header.set('SPS_X', dataset['SPS_X_HK'][i].item()/10000*3, '[deg] Measured relative sun position', after='SPS_YHK')
+                header.set('SPS_Y', dataset['SPS_Y_HK'][i].item()/10000*3, '[deg] Measured relative sun position', after='SPS_X')
+            except ValueError:
+                header['SPS_X'] = ("NaN", '[deg] Measured relative sun position')
+                header['SPS_Y'] = ("NaN", '[deg] Measured relative sun position')
+            header.set('SPS_DAT1', int(dataset['SPS_DATA'][i][0].item()), '[DN] total signal in SPS diode 1', after='SPS_Y')
+            header.set('SPS_DAT2', int(dataset['SPS_DATA'][i][0].item()), '[DN] total signal in SPS diode 1', after='SPS_DAT1')
+            header.set('SPS_DAT3', int(dataset['SPS_DATA'][i][0].item()), '[DN] total signal in SPS diode 1', after='SPS_DAT2')
+            header.set('SPS_DAT4', int(dataset['SPS_DATA'][i][0].item()), '[DN] total signal in SPS diode 1', after='SPS_DAT3')
+
+        case _:
+            print("Invalid MinXSS Flight Model in fixup_header, got " + str(header['TELESCOP']))
 
     return header
 
