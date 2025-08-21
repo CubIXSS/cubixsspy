@@ -164,6 +164,122 @@ sav_to_fits = {
     'TIME': None, #this requires some extra work to pull it from the byte string
 }
 
+
+m3sav_to_fits = {
+    'FLIGHT_MODEL': ('TELESCOP', 'MinXSS Flight Model','int'),
+    'SPACECRAFT_MODE': ('SCMODE', 'Spacecraft Mode','int'),
+    'ADCS_MODE': ('ADCSMODE', 'ADCS_MODE','int'),
+    'ECLIPSE_STATE': ('ECLPS_ST', 'onboard determination of spacecraft in eclipse','int'),
+    'APID': ('APID', '11-bit Application Process Identifier','int'),
+    'COMMENT': ('COMMENT', 'SPACECRAFT HOUSEKEEPING'),
+    'CDH_BATT_V': ('CDHBATV', '[V] CDH measured battery voltage monitor'),
+    'CDH_BATT_V2': ('CDHBATV2', '[V] CDH measured battery voltage monitor 2'),
+    'CDH_5V': ('CDH_5V', '[V] CDH 5.0V Monitor'),
+    'CDH_3V': ('CDH_3V', '[V] CDH 3.5V Monitor'),
+    'CDH_TEMP': ('CDH_TEMP', '[degC] CDH Temperature Monitor'),
+    'CDH_I2C_ERR': ('CDHI2CER', 'CDH I2C Bus Error Code','int'),
+    'CDH_RTC_ERR': ('CDHRTCER', 'CDH RTC Bus Error Code','int'),
+    'CDH_SPI_SD_ERR': ('CDHSPIER', 'CDH SPI SD Bus Error Code','int'),
+    'CDH_UART1_ERR': ('CDHUA1ER', 'CDH UART1 Bus Error Code','int'),
+    'CDH_UART2_ERR': ('CDHUA2ER', 'CDH UART2 Bus Error Code','int'),
+    'CDH_UART3_ERR': ('CDHUA3ER', 'CDH UART3 Bus Error Code','int'),
+    'CDH_UART4_ERR': ('CDHUA4ER', 'CDH UART4 Bus Error Code','int'),
+    'MB_TEMP1': ('MBTMP1', '[degC] MotherBoard Temperature Monitor (top)'),
+    'MB_TEMP2': ('MBTMP2', '[degC] MotherBoard Temperature Monitor (bottom)'),
+    'EPS_TEMP1': ('EPSTMP1', '[degC] EPS Board Temperature Monitor (top)'),
+    'EPS_TEMP2': ('EPSTMP2', '[degC] EPS Board Temperature Monitor (bottom)'),
+    'EPS_BATT_CUR': ('EPSBATTC', '[mA] EPS Battery Load Current'),
+    'EPS_BATT_VOLT': ('EPSBATTV', '[V] EPS Battery Load Voltage'),
+    'EPS_3V_CUR': ('EPS3VC', '[mA] EPS 3.5V Load Current'),
+    'EPS_3V_VOLT': ('EPS3VV', '[V] EPS 3.5V Load Voltage'),
+    'EPS_5V_CUR': ('EPS5VC', '[mA] EPS 5.0V Load Current'),
+    'EPS_5V_VOLT': ('EPS5VV', '[V] EPS 5.0V Load Voltage'),
+    'CDH_INFO': ('CDH_INFO', 'Full bitfield for CDH_STAT & SCMODE keywords','int'),
+    'CDH_STATE': ('CDH_STAT', 'CDH State Bitfield, decoded in later keywords','int'),
+    'CMD_LAST_OPCODE': ('CMDOPCOD', 'Opcode Value of Last Command Received','int'),
+    'CMD_LAST_STATUS': ('CMDSTAT', 'Status of Last Command Executed', 'int'),
+    'CMD_ACCEPT_COUNT': ('CMDACCCT', 'Number of commands accepted since boot','int'),
+    'CMD_REJECT_COUNT': ('CMDREJCT', 'Number of commands rejected since boot','int'),
+    'PARAM_SET_HEADER': ('PARMSETH', 'Parameter Set Header','int'),
+    'CDH_ENABLES': ('CDHENABL', 'CDH Bit Flags for Power Switch Enables','int'),
+    'ENABLE_SPS': ('ENABLSPS', 'Enable SPS and XPS','int'),
+    'ENABLE_X123': ('ENABL123', 'Enable X123 primary science instrument','int'),
+    'ENABLE_INST_HEATER': ('ENABLHTR', 'Enable instrument heater','int'),
+    'ENABLE_SDCARD': ('ENABLSD', 'Enable SD Card. 0=enabled, 1=disabled (sic)','int'),
+    'FSW_MAJOR_MINOR': ('FSWVERMM', 'Flight Software Major and Minor Version Numbers','int'),
+    'FSW_PATCH_VERSION': ('FSWVERP', 'Flight Software Patch Version Number','int'),
+
+    'COMMENTa': ('COMMENT', 'ATTITUDE-EPHEMERIS'),
+    'ECLIPSE': ('ECLIPSE','Spacecraft in eclipse','int'),
+    'LONGITUDE': ('OBS_LON', '[deg] Observatory Longitude'),
+    'LATITUDE':  ('OBS_LAT', '[deg] Observatory Latitude'),
+    'ALTITUDE':  ('OBS_ALT', '[km] Observatory Altitude'),
+    'SUN_RIGHT_ASCENSION': ('SUN_RA', '[deg] Relative Angle to Sun'),
+    'SUN_DECLINATION': ('SUN_DEC', '[deg] Relative Angle to Sun'),
+    'EARTH_SUN_DISTANCE': ('DSUN_OBS', '[au] Distance from satellite to Sun center'),#DAL check: to center? is DSUN_OBS supposed to be in AU?,
+    'SPACECRAFT_IN_SAA': ('IN_SAA', 'Spacecraft in the South Atlantic Anomaly?','int'),
+    'SOLAR_ZENITH_ANGLE': ('SUN_ZNTH', '[deg] Solar zenith angle at time of measurement'),
+    'TANGENT_RAY_HEIGHT': ('TANRAYHT', '[km] Tangent ray height in Earth\'s atmosphere'),
+    'TRH_LONGITUDE': ('TRH_LONG', '[deg] Earth longitude at tangent ray low point'),
+    'TRH_LATITUDE': ('TRH_LAT', '[deg] Earth latitude at tangent ray low point'),
+
+    'COMMENTb': ('COMMENT', 'SUN POSITION SENSOR (SPS)'),
+    'SPS_BOARD_TEMP': ('SPS_TEMP', '[degC] Temperature measured on SPS power board'),
+    'SCI_SPS_SUM': (), #DAL is this SPS_SUM_HK or something else?
+    'SCI_SPS_X': (), #DAL is this the _HK or the _DEG?
+    'SCI_SPS_Y': (), #DAL is this the _HK or the _DEG?
+#    'SPS_DATA': (), replace with below
+    'SPSD1': ('SPS_DAT1', 'Placeholder'),
+    'SPSD2': ('SPS_DAT2', 'Placeholder'),
+    'SPSD3': ('SPS_DAT3', 'Placeholder'),
+    'SPSD4': ('SPS_DAT4', 'Placeholder'),
+    'SPS_NUM_SAMPLES': ('SPS_NSMP', 'Number of samples taken by the SPS', 'int'),#DAL check description
+
+    'COMMENTd': ('COMMENT', 'X-RAY SPECTROMETER (X123)'),
+    'X123_FAST_COUNT': ('X123FAST', 'Total counts in X123 fast counter','int'),
+    'X123_SLOW_COUNT': ('X123SLOW', 'Total counts in X123 slow counter','int'),
+    'X123_GP_COUNT': ('X123GPCT', 'X123 General Purpose Counter','int'),
+    'X123_ACCUM_TIME': ('X123TACC', '[ms] Integration period for the X123','int'),
+    'X123_LIVE_TIME': ('X123TALV', '[ms] Measured slow counter live time','int'),
+    'X123_REAL_TIME': ('X123TRL', '[ms] Measured slow counter real time','int'),
+    'X123_HV': ('X123HV', 'High Voltage applied across the X123 SDD'),
+    'X123_DET_TEMP': ('X123DTMP', '[degC] Temperature of the X123 detector'),
+    'X123_BRD_TEMP': ('X123BTMP', '[degC] Temperature of the X123 electronics box'),
+    'X123_FLAGS': ('X123FLGS', 'Flags set by the X123 processor','int'),
+    'X123_READ_ERRORS': ('X123RERR', 'Read errors detected by the X123 processor','int'),
+    'X123_RADIO_FLAG': ('X123RDO', 'Flight radio transmitting during integration?','int'),
+    'X123_WRITE_ERRORS': ('X123WERR', 'Write errors detected by the X123 processor','int'),
+    'X123_CMP_INFO': ('X123COMP', 'Information from the X123 processor','int'),
+    'X123_SPECT_LEN': ('X123SLEN', 'Length of the spectrum (in bytes) from the X123','int'),
+    'X123_GROUP_COUNT': None,#(,'int'), #DAL This might be the same as general purpose counter in minxss-1 and -2 but not sure.
+    'X123_SPECTRUM': None, #This is the FITS array data
+
+
+    'SEQ_FLAG': ('SEQ_FLAG', 'Sequence flag'),
+    'SEQ_COUNT': ('SEQCOUNT','14-bit Source Sequence Counter','int'),
+    'DATA_LENGTH': ('DATALEN','Packet Data Length','int'),
+    'TIME': ('TIME','[s] Uncorrected GPS time of HK packet creation'),
+    'LOCKOUT_TIMEOUTCOUNTER': ('LOCKOUT', '[s] Lockout Timeout Countdown','int'),
+    'INSTRUMENT_HEATERSETPOINT': ('INST_HSP','[degC] Instrument Heater Setpoint, 255=OFF','int'),
+    'TIME_OFFSET': ('T_OFFSET','[ms] Time Offset during last RTC sync','int'),
+    'PICOSIM_TEMP': None,#(),#DAL figure out what this is
+    'SCI_SPARES': None,#(,'int'),#DAL figure out what this is
+    'PICOSIM_INTEG_TIME': None,#(,'int'),#DAL figure out what this is
+    'PICOSIM_DATA': None,#(),#DAL figure out what this is
+    'PICOSIM_NUM_SAMPLES': None,#(),#DAL figure out what this is
+    'SPARE_ERRORS': None,#(,'int'),#DAL figure out what this is
+    'CHECKBYTES': ('CHCKBYTE','Housekeeping Packet Checkbytes','int'),
+    'SYNCWORD': ('SYNCWORD','Packet Sync Word (0xA5A5)'),#DAL check that A5A5 is correct for DAXSS
+    'CHECKBYTES_CALCULATED': ('CHCKCALC','Checkbytes Calculated','int'),
+    'CHECKBYTES_VALID': ('CHCKVALD','Checkbytes Valid','int'),
+    'TIME_JD': ('TIME_JD','Julian date'),
+    'TIME_GPS': ('TIME_GPS', 'GPS Time of Observation'),
+    'TIME_ISO': ('DATE-OBS', 'Placeholder'),
+    'TIME_HUMAN': ('TIMEHUMN','Same as DATE-OBS, T removed'),
+    'TIME_YD': ('TIME_YD', 'Time year-day'),
+}
+
+
 if __name__ == "__main__":
     N = 10
 
