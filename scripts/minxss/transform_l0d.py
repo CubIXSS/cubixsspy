@@ -334,8 +334,13 @@ if __name__ == "__main__":
             mission='UNKNOWN'
 
     for i in tqdm(range(min(num_records, N))):
-#        dt = parse_datetime_str(dataset['TIME'][i]['iso'][0])
-        dt = parse_datetime_str(dataset['TIME_ISO'][i])
+
+        match (int(dataset['FLIGHT_MODEL'][0])):
+            case 1 | 2:
+                dt = parse_datetime_str(dataset['TIME'][i]['iso'][0])
+            case 3:
+                dt = parse_datetime_str(dataset['TIME_ISO'][i])
+
         out_filename = f"{mission}_L0d_{dt.strftime('%Y%m%dT%H%M%S')}_v1.fits"
         this_out_dir= os.path.join(out_path, f"{dt.year:04d}/{dt.month:02d}/{dt.day:02d}")
         os.makedirs(this_out_dir, exist_ok=True)
