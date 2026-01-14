@@ -46,7 +46,7 @@ def construct_header(instrument: Instrument,
 
     with open(_get_header_csv_path(instrument, level)) as file:
         csv_reader = csv.reader(file)
-        next(csv_reader)
+        next(csv_reader) # skip the first row since it's a header
         for key, value, comment in csv_reader:
             if key == "COMMENT":
                 hdr.append(
