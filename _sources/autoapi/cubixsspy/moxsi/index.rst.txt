@@ -4,15 +4,6 @@ cubixsspy.moxsi
 .. py:module:: cubixsspy.moxsi
 
 
-Subpackages
------------
-
-.. toctree::
-   :maxdepth: 1
-
-   /autoapi/cubixsspy/moxsi/tests/index
-
-
 Submodules
 ----------
 
@@ -22,5 +13,6 @@ Submodules
    /autoapi/cubixsspy/moxsi/level0/index
    /autoapi/cubixsspy/moxsi/level1/index
    /autoapi/cubixsspy/moxsi/level2/index
+   /autoapi/cubixsspy/moxsi/tests/index
 
 

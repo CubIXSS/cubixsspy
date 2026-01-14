@@ -9,3 +9,62 @@ cubixsspy.data
 
 
 
+Classes
+-------
+
+.. autoapisummary::
+
+   cubixsspy.data.Instrument
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   cubixsspy.data._get_header_csv_path
+   cubixsspy.data._append_wcs
+   cubixsspy.data.construct_header
+
+
+Module Contents
+---------------
+
+.. py:class:: Instrument
+
+   Bases: :py:obj:`enum.StrEnum`
+
+
+   Enumerated class for CubIXSS instruments.
+
+
+   .. py:attribute:: MOXSI
+
+
+   .. py:attribute:: SASS
+
+
+   .. py:attribute:: SPS
+
+
+.. py:function:: _get_header_csv_path(instrument: Instrument, level: int) -> pathlib.Path
+
+.. py:function:: _append_wcs(hdr: astropy.io.fits.Header, wcs: astropy.wcs.WCS) -> None
+
+.. py:function:: construct_header(instrument: Instrument, level: int, wcs: astropy.wcs.WCS, wcs_position: str = 'start') -> astropy.io.fits.Header
+
+   Construct the header for a specific product.
+
+   :param instrument: which instrument this product corresponds to
+   :type instrument: Instrument
+   :param level: level of the product
+   :type level: int
+   :param wcs: world coordinate system information to put in header
+   :type wcs: WCS
+   :param wcs_position: "start" or "end" corresponding to where the WCS information should be inserted
+   :type wcs_position: str
+
+   :returns: a constructed header for this product
+   :rtype: fits.Header
+
+

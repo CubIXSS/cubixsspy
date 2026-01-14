@@ -4,15 +4,6 @@ cubixsspy.sass
 .. py:module:: cubixsspy.sass
 
 
-Subpackages
------------
-
-.. toctree::
-   :maxdepth: 1
-
-   /autoapi/cubixsspy/sass/tests/index
-
-
 Submodules
 ----------
 
@@ -22,5 +13,6 @@ Submodules
    /autoapi/cubixsspy/sass/level0/index
    /autoapi/cubixsspy/sass/level1/index
    /autoapi/cubixsspy/sass/level2/index
+   /autoapi/cubixsspy/sass/tests/index
 
 
