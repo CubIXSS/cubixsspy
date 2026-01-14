@@ -26,12 +26,12 @@ ATTQUAT4,,"ADCS measured relative vector to sun, x-component"
 XACTSBVX,,"ADCS measured relative vector to sun, y-component"
 XACTSBVY,,"ADCS measured relative vector to sun, z-component"
 XACTSBVZ,,ADCS computed relative angle to sun
-XACTSPAE,,Earth centered intertial position
-ECI1,,Earth centered intertial position
-ECI2,,Earth centered intertial position
-ECI3,,Earth ceneted earth fixed position
-ECEF1,,Earth ceneted earth fixed position
-ECEF2,,Earth ceneted earth fixed position
+XACTSPAE,,Earth centered inertial position
+ECI1,,Earth centered inertial position
+ECI2,,Earth centered inertial position
+ECI3,,Earth centered earth fixed position
+ECEF1,,Earth centered earth fixed position
+ECEF2,,Earth centered earth fixed position
 ECEF3,,[deg] observatory longitude
 OBS_LON,,[deg] observatory latitude
 OBS_LAT,,[km] observatory altitude
@@ -58,7 +58,7 @@ XPS_SCI,,
 COMMENT ,X-RAY SPECTROMETER (X123),[degC] temperature of the X123 electronics box
 X123BTMP,,[degC] temperature of the X123 detector
 X123DTMP,,[ms] integration period for the X123
-X123TACC,,[ms] measured slow coutner live time
+X123TACC,,[ms] measured slow counter live time
 X123TALV,,[ms] measured slow counter real time
 X123TRL,,
 X123COMP,,Flags set by the X123 processor

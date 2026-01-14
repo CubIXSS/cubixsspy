@@ -2,13 +2,14 @@
 import csv
 from enum import StrEnum, auto
 from pathlib import Path
-from typing import Any
 
 from astropy.io import fits
 from astropy.wcs import WCS
 
 
 class Instrument(StrEnum):
+    """Enumerated class for CubIXSS instruments."""
+
     MOXSI = auto()
     SASS = auto()
     SPS = auto()
@@ -22,7 +23,7 @@ def _get_header_csv_path(instrument: Instrument, level: int) -> Path:
 
     return this_path
 
-def _append_wcs(hdr, wcs):
+def _append_wcs(hdr: fits.Header, wcs: WCS) -> None:
     hdr.append(
         ("COMMENT", "----- World Coordinate System ".ljust(72, "-")),
         end=True,
@@ -34,8 +35,25 @@ def _append_wcs(hdr, wcs):
 def construct_header(instrument: Instrument,
                      level: int,
                      wcs: WCS,
-                     values: dict[str, Any] | None = None,
                      wcs_position: str = "start") -> fits.Header:
+    """Construct the header for a specific product.
+
+    Parameters
+    ----------
+    instrument : Instrument
+        which instrument this product corresponds to
+    level : int
+        level of the product
+    wcs : WCS
+        world coordinate system information to put in header
+    wcs_position : str
+        "start" or "end" corresponding to where the WCS information should be inserted
+
+    Returns
+    -------
+    fits.Header
+        a constructed header for this product
+    """
     if wcs_position not in ["start", "end"]:
         raise ValueError("wcs_position must be 'start' or 'end'")
 
@@ -44,7 +62,7 @@ def construct_header(instrument: Instrument,
     if wcs_position == "start":
         _append_wcs(hdr, wcs)
 
-    with open(_get_header_csv_path(instrument, level)) as file:
+    with Path.open(_get_header_csv_path(instrument, level)) as file:
         csv_reader = csv.reader(file)
         next(csv_reader) # skip the first row since it's a header
         for key, value, comment in csv_reader:
