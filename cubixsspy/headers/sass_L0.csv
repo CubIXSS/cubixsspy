@@ -1,0 +1,73 @@
+Key,Value,Comment
+TELESCOP,,MinXSS Flight Model
+DATE-OBS,,Reference time
+COMMENT,SPACECRAFT HOUSEKEEPING,Spacecraft Mode
+SCMODE,,ADCS Mode
+ADCSMODE,,Spacecraft in eclipse
+ECLIPSE,,Number of bytes transmitted by flight radio
+RDO_TX,,Number of bytes received by flight radio
+RDO_RX,,[mA] Current draw on the X123 5V line
+EPS_CUR,,[V] Measured on 3V line into SPS/XP
+EPS_VOLT,,[V] Measured (analog) on 5V line into SPS/XP
+PSR_A5V,,[V] Measured (digital) on 5V line into SPS/XP
+PWR_D5V,,SPS/XP is powered off (0) or on (1)
+SW_SPS,,ADCS is powered off (0) or on (1)
+SW_SADCS,,Battery header is powered off (0) or on (1)
+SW_BHTR,,
+COMMENT,ATTITUDE-EPHEMERIS,ADCS attitude knowledge flag
+ATT_GOOD,,[rad/s] speed of reaction wheel 1
+XACTRRS1,,[rad/s] speed of reaction wheel 2
+XACTRRS1,,[rad/s] speed of reaction wheel 3
+XACTRRS3,,Attitude quaternion 1
+ATTQUAT1,,Attitude quaternion 2
+ATTQUAT2,,Attitude quaternion 3
+ATTQUAT3,,Attitude quaternion 4
+ATTQUAT4,,"ADCS measured relative vector to sun, x-component"
+XACTSBVX,,"ADCS measured relative vector to sun, y-component"
+XACTSBVY,,"ADCS measured relative vector to sun, z-component"
+XACTSBVZ,,ADCS computed relative angle to sun
+XACTSPAE,,Earth centered inertial position
+ECI1,,Earth centered inertial position
+ECI2,,Earth centered inertial position
+ECI3,,Earth centered earth fixed position
+ECEF1,,Earth centered earth fixed position
+ECEF2,,Earth centered earth fixed position
+ECEF3,,[deg] observatory longitude
+OBS_LON,,[deg] observatory latitude
+OBS_LAT,,[km] observatory altitude
+OBS_ALT,,[deg] right ascension of sun
+SUN_RA,,[deg] declination of sun
+SUN_DEC,,[au] distance from satellite to Sun center
+DSUN_OBS,,Spacecraft in South Atlantic Anomaly
+IN_SAA,,
+COMMENT,SUN Position Sensor (SPS),[degC] temperature measured on SPS power board
+SPS_TEMP,,[DN/s] SPS dark diode reading via housekeeping
+SPS_DKHK,,[DN] SPS dark diode integrated signal
+SP_DKSC,,[fC/S] sum of four fine sun sensor diodes
+SPS_SMHK,,[s] SPS commanded integration time
+SPS_INT,,
+SPS_X,,
+SPS_Y,,
+SPS_DAT1,,
+SPS_DAT2,,
+SPS_DAT3,,
+SPS_DAT4,,
+COMMENT,X-RAY PHOTEMETER (XP),[DN/s] XP measurement via housekeeping
+XPS_HK,,[DN] time integrated XP measurement
+XPS_SCI,,
+COMMENT ,X-RAY SPECTROMETER (X123),[degC] temperature of the X123 electronics box
+X123BTMP,,[degC] temperature of the X123 detector
+X123DTMP,,[ms] integration period for the X123
+X123TACC,,[ms] measured slow counter live time
+X123TALV,,[ms] measured slow counter real time
+X123TRL,,
+X123COMP,,Flags set by the X123 processor
+X123FLGS,,Read errors detected by the X123 processor
+X123RERR,,Write errors detected by X123 processor
+X123WERR,,X123 general purpose counter
+X123GPCT,,High voltage applied across the X123 SDD
+X123HV,,Flight radio transmitting during integration
+X123RDO,,Length of the spectrum (in bytes) from X123
+X123SLEN,,Total counts in the X123 fast counter
+X123FAST,,Total counts in X123 slow counter
+X123SLOW,,
