@@ -79,6 +79,14 @@ def fixup_header(dataset: np.record = None, header: fits.Header = None)->fits.He
         case _:
             print("Invalid MinXSS Flight Model in fixup_header, got " + str(header['TELESCOP']))
 
+    #find any keys that are in units of "[degC]" (not FITS compliant) and convert them to Kelvin
+    for card in header.cards:
+        if "[degC]" in card.comment:
+            card.value = card.value + 273.15
+            card.comment = '[K]' + card.comment[6:]
+
+    header.set('DSUN_OBS', header['DSUN'] * 149597870700, '[m] Distance from satellite to Sun center', after='DSUN')
+
     return header
 
 #CONVERSION DICTIONARY
@@ -139,7 +147,7 @@ sav_to_fits = {
     'ALTITUDE':  ('OBS_ALT', '[km] Observatory Altitude'),
     'SUN_RIGHT_ASCENSION': ('SUN_RA', '[deg] Relative Angle to Sun'),
     'SUN_DECLINATION': ('SUN_DEC', '[deg] Relative Angle to Sun'),
-    'EARTH_SUN_DISTANCE': ('DSUN_OBS', '[au] Distance from satellite to Sun center'),#DAL check: to center? is DSUN_OBS supposed to be in AU?
+    'EARTH_SUN_DISTANCE': ('DSUN', '[AU] Distance from satellite to Sun center'),
     'SPACECRAFT_IN_SAA': ('IN_SAA', 'Spacecraft in the South Atlantic Anomaly?','int'),
 
     'COMMENTb': ('COMMENT', 'SUN POSITION SENSOR (SPS)'),
@@ -233,7 +241,7 @@ m3sav_to_fits = {
     'ALTITUDE':  ('OBS_ALT', '[km] Observatory Altitude'),
     'SUN_RIGHT_ASCENSION': ('SUN_RA', '[deg] Relative Angle to Sun'),
     'SUN_DECLINATION': ('SUN_DEC', '[deg] Relative Angle to Sun'),
-    'EARTH_SUN_DISTANCE': ('DSUN_OBS', '[au] Distance from satellite to Sun center'),#DAL check: to center? is DSUN_OBS supposed to be in AU?,
+    'EARTH_SUN_DISTANCE': ('DSUN', '[AU] Distance from satellite to Sun center'),
     'SPACECRAFT_IN_SAA': ('IN_SAA', 'Spacecraft in the South Atlantic Anomaly?','int'),
     'SOLAR_ZENITH_ANGLE': ('SUN_ZNTH', '[deg] Solar zenith angle at time of measurement'),
     'TANGENT_RAY_HEIGHT': ('TANRAYHT', '[km] Tangent ray height in Earth\'s atmosphere'),
