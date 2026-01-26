@@ -57,10 +57,10 @@ def fixup_header(dataset: np.record = None, header: fits.Header = None)->fits.He
                 header['SPS_X'] = ("NaN", '[deg] Measured relative sun position')
                 header['SPS_Y'] = ("NaN", '[deg] Measured relative sun position')
 
-            header.set('SPS_DAT1', int(dataset['SPS_DATA_SCI'][i][0].item()), '[DN] total signal in SPS diode 1', after='SPS_Y')
-            header.set('SPS_DAT2', int(dataset['SPS_DATA_SCI'][i][1].item()), '[DN] total signal in SPS diode 2', after='SPS_DAT1')
-            header.set('SPS_DAT3', int(dataset['SPS_DATA_SCI'][i][2].item()), '[DN] total signal in SPS diode 3', after='SPS_DAT2')
-            header.set('SPS_DAT4', int(dataset['SPS_DATA_SCI'][i][3].item()), '[DN] total signal in SPS diode 4', after='SPS_DAT3')
+            header.set('SPS_DAT1', int(dataset['SPS_DATA_SCI'][i][0].item()), '[adu] total signal in SPS diode 1', after='SPS_Y')
+            header.set('SPS_DAT2', int(dataset['SPS_DATA_SCI'][i][1].item()), '[adu] total signal in SPS diode 2', after='SPS_DAT1')
+            header.set('SPS_DAT3', int(dataset['SPS_DATA_SCI'][i][2].item()), '[adu] total signal in SPS diode 3', after='SPS_DAT2')
+            header.set('SPS_DAT4', int(dataset['SPS_DATA_SCI'][i][3].item()), '[adu] total signal in SPS diode 4', after='SPS_DAT3')
 
         case 3:
             header['TELESCOP'] = 'MinXSS-'+str(header['TELESCOP'])
@@ -71,10 +71,10 @@ def fixup_header(dataset: np.record = None, header: fits.Header = None)->fits.He
             except ValueError:
                 header['SPS_X'] = ("NaN", '[deg] Measured relative sun position')
                 header['SPS_Y'] = ("NaN", '[deg] Measured relative sun position')
-            header.set('SPS_DAT1', int(dataset['SPS_DATA'][i][0].item()), '[DN] total signal in SPS diode 1', after='SPS_Y')
-            header.set('SPS_DAT2', int(dataset['SPS_DATA'][i][0].item()), '[DN] total signal in SPS diode 1', after='SPS_DAT1')
-            header.set('SPS_DAT3', int(dataset['SPS_DATA'][i][0].item()), '[DN] total signal in SPS diode 1', after='SPS_DAT2')
-            header.set('SPS_DAT4', int(dataset['SPS_DATA'][i][0].item()), '[DN] total signal in SPS diode 1', after='SPS_DAT3')
+            header.set('SPS_DAT1', int(dataset['SPS_DATA'][i][0].item()), '[adu] total signal in SPS diode 1', after='SPS_Y')
+            header.set('SPS_DAT2', int(dataset['SPS_DATA'][i][0].item()), '[adu] total signal in SPS diode 2', after='SPS_DAT1')
+            header.set('SPS_DAT3', int(dataset['SPS_DATA'][i][0].item()), '[adu] total signal in SPS diode 3', after='SPS_DAT2')
+            header.set('SPS_DAT4', int(dataset['SPS_DATA'][i][0].item()), '[adu] total signal in SPS diode 4', after='SPS_DAT3')
 
         case _:
             print("Invalid MinXSS Flight Model in fixup_header, got " + str(header['TELESCOP']))
@@ -152,8 +152,8 @@ sav_to_fits = {
 
     'COMMENTb': ('COMMENT', 'SUN POSITION SENSOR (SPS)'),
     'SPS_XPS_TEMPERATURE': ('SPS_TEMP', '[degC] Temperature measured on SPS power board'),
-    'SPS_DARK_DATA_HK': ('SPS_DKHK', '[DN/s] SPS dark diode reading via housekeeping'),
-    'SPS_DARK_DATA_SCI': ('SPS_DKSC', '[DN] SPS dark diode total signal','int'),
+    'SPS_DARK_DATA_HK': ('SPS_DKHK', '[adu/s] SPS dark diode reading via housekeeping'),
+    'SPS_DARK_DATA_SCI': ('SPS_DKSC', '[adu] SPS dark diode total signal','int'),
     'SPS_SUM_HK': ('SPS_SMHK', '[fC/s] Sum of the four fine sun sensor diodes','int'),
     'SPS_XP_INTEGRATION_TIME': ('SPS_INT', '[s] SPS Commanded integration time', 'int'),
     'SPS_X_HK': ('SPS_XHK', 'Measured relative sun position (dimensionless)'),
@@ -166,8 +166,8 @@ sav_to_fits = {
     'SPSD4': ('SPS_DAT4', 'Placeholder'),
 
     'COMMENTc': ('COMMENT', 'X-RAY PHOTOMETER (XP)'),
-    'XPS_DATA_HK': ('XPS_HK', '[DN/s] XP measurement via housekeeping'),
-    'XPS_DATA_SCI': ('XPS_SCI', '[DN] XP measurement over its integration time','int'),
+    'XPS_DATA_HK': ('XPS_HK', '[adu/s] XP measurement via housekeeping'),
+    'XPS_DATA_SCI': ('XPS_SCI', '[adu] XP measurement over its integration time','int'),
 
     'COMMENTd': ('COMMENT', 'X-RAY SPECTROMETER (X123)'),
     'X123_BOARD_TEMPERATURE': ('X123BTMP', '[degC] Temperature of the X123 electronics box'),
