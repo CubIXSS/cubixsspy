@@ -369,10 +369,12 @@ if __name__ == "__main__":
             if fits_label==None:
                 continue
             try:
+                if isinstance(dataset[sav_label][i], bytes):
+                    dataset[sav_label][i]=dataset[sav_label][i].decode()
                 if len(fits_label)==2:
-                    minxss_header.append( (fits_label[0], dataset[sav_label][i].item(), fits_label[1]), end=True)
+                    minxss_header.append( (fits_label[0], dataset[sav_label][i], fits_label[1]), end=True)
                 if len(fits_label)==3:
-                    minxss_header.append( (fits_label[0], int(dataset[sav_label][i].item()), fits_label[1]), end=True)
+                    minxss_header.append( (fits_label[0], int(dataset[sav_label][i]), fits_label[1]), end=True)
             except ValueError: #Handle COMMENTs, Placeholders, and NaNs
                 if fits_label[0] == 'COMMENT':
                     minxss_header = append_section_label(minxss_header,fits_label[1])
@@ -381,10 +383,10 @@ if __name__ == "__main__":
                         (fits_label[0],("----- " + fits_label[1] + " ").ljust(72,'-')),
                         end=True
                         )
-                elif np.isnan(dataset[sav_label][i].item()):
+                elif np.isnan(dataset[sav_label][i]):
                     minxss_header.append( (fits_label[0], "NaN", fits_label[1]), end=True)
                 else:
-                    print(f"ValueError in {sav_label}, value is {dataset[sav_label][i].item()}")
+                    print(f"ValueError in {sav_label}, value is {dataset[sav_label][i]}")
 
         minxss_header = add_wcs_to_header(minxss_header)
 
