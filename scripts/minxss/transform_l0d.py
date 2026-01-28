@@ -72,9 +72,9 @@ def fixup_header(dataset: np.record = None, header: fits.Header = None)->fits.He
                 header['SPS_X'] = ("NaN", '[deg] Measured relative sun position')
                 header['SPS_Y'] = ("NaN", '[deg] Measured relative sun position')
             header.set('SPS_DAT1', int(dataset['SPS_DATA'][i][0].item()), '[adu] total signal in SPS diode 1', after='SPS_Y')
-            header.set('SPS_DAT2', int(dataset['SPS_DATA'][i][0].item()), '[adu] total signal in SPS diode 2', after='SPS_DAT1')
-            header.set('SPS_DAT3', int(dataset['SPS_DATA'][i][0].item()), '[adu] total signal in SPS diode 3', after='SPS_DAT2')
-            header.set('SPS_DAT4', int(dataset['SPS_DATA'][i][0].item()), '[adu] total signal in SPS diode 4', after='SPS_DAT3')
+            header.set('SPS_DAT2', int(dataset['SPS_DATA'][i][1].item()), '[adu] total signal in SPS diode 2', after='SPS_DAT1')
+            header.set('SPS_DAT3', int(dataset['SPS_DATA'][i][2].item()), '[adu] total signal in SPS diode 3', after='SPS_DAT2')
+            header.set('SPS_DAT4', int(dataset['SPS_DATA'][i][3].item()), '[adu] total signal in SPS diode 4', after='SPS_DAT3')
 
         case _:
             print("Invalid MinXSS Flight Model in fixup_header, got " + str(header['TELESCOP']))
