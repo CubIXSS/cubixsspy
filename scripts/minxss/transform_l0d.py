@@ -82,7 +82,7 @@ def fixup_header(dataset: np.record = None, header: fits.Header = None)->fits.He
     #find any keys that are in units of "[degC]" (not FITS compliant) and convert them to Kelvin
     for card in header.cards:
         if "[degC]" in card.comment:
-            card.value = card.value + 273.15
+            card.value = card.value + ('' if (card.value == 'NaN') else 273.15)
             card.comment = '[K]' + card.comment[6:]
 
     header.set('DSUN_OBS', header['DSUN'] * 149597870700, '[m] Distance from satellite to Sun center', after='DSUN')
