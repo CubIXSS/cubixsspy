@@ -160,6 +160,7 @@ sav_to_fits = {
     'SPS_Y_HK': ('SPS_YHK', 'Measured relative sun position (dimensionless)'),
     'SPS_X_DEG': ('SPS_X', 'Placeholder'),
     'SPS_Y_DEG': ('SPS_Y', 'Placeholder'),
+    #SPS_DATA_SCI: () replace with below
     'SPSD1': ('SPS_DAT1', 'Placeholder'),
     'SPSD2': ('SPS_DAT2', 'Placeholder'),
     'SPSD3': ('SPS_DAT3', 'Placeholder'),
@@ -189,14 +190,20 @@ sav_to_fits = {
     'TIME': None, #this requires some extra work to pull it from the byte string
 }
 
-
 m3sav_to_fits = {
     'FLIGHT_MODEL': ('TELESCOP', 'MinXSS Flight Model','int'),
+    'TIME_ISO': ('DATE-OBS', 'Placeholder'),
+    'TIME_HUMAN': ('TIMEHUMN','Same as DATE-OBS, T removed'),
+    'TIME_JD': ('TIME_JD','Julian date'),
+    'TIME_GPS': ('TIME_GPS', 'GPS Time of Observation'),
+    'TIME_YD': ('TIME_YD', 'Time year-day'),
+
+    'COMMENT': ('COMMENT', 'SPACECRAFT HOUSEKEEPING'),
+    'TIME': ('HKTIME','[s] Uncorrected GPS time of HK packet creation'),
     'SPACECRAFT_MODE': ('SCMODE', 'Spacecraft Mode','int'),
+    'APID': ('APID', '11-bit Application Process Identifier','int'),
     'ADCS_MODE': ('ADCSMODE', 'ADCS_MODE','int'),
     'ECLIPSE_STATE': ('ECLPS_ST', 'onboard determination of spacecraft in eclipse','int'),
-    'APID': ('APID', '11-bit Application Process Identifier','int'),
-    'COMMENT': ('COMMENT', 'SPACECRAFT HOUSEKEEPING'),
     'CDH_BATT_V': ('CDHBATV', '[V] CDH measured battery voltage monitor'),
     'CDH_BATT_V2': ('CDHBATV2', '[V] CDH measured battery voltage monitor 2'),
     'CDH_5V': ('CDH_5V', '[V] CDH 5.0V Monitor'),
@@ -233,6 +240,17 @@ m3sav_to_fits = {
     'ENABLE_SDCARD': ('ENABLSD', 'Enable SD Card. 0=enabled, 1=disabled (sic)','int'),
     'FSW_MAJOR_MINOR': ('FSWVERMM', 'Flight Software Major and Minor Version Numbers','int'),
     'FSW_PATCH_VERSION': ('FSWVERP', 'Flight Software Patch Version Number','int'),
+    'SEQ_FLAG': ('SEQ_FLAG', 'Sequence flag'),
+    'SEQ_COUNT': ('SEQCOUNT','14-bit Source Sequence Counter','int'),
+    'DATA_LENGTH': ('DATALEN','Packet Data Length','int'),
+    'LOCKOUT_TIMEOUTCOUNTER': ('LOCKOUT', '[s] Lockout Timeout Countdown','int'),
+    'INSTRUMENT_HEATERSETPOINT': ('INST_HSP','[degC] Instrument Heater Setpoint, 255=OFF','int'),
+    'TIME_OFFSET': ('T_OFFSET','[ms] Time Offset during last RTC sync','int'),
+    'CHECKBYTES': ('CHCKBYTE','Housekeeping Packet Checkbytes','int'),
+    'CHECKBYTES_CALCULATED': ('CHCKCALC','Checkbytes Calculated','int'),
+    'CHECKBYTES_VALID': ('CHCKVALD','Checkbytes Valid','int'),
+    'SYNCWORD': None,#('SYNCWORD','Packet Sync Word (0xA5A5)','int'),#this is a level 0c data product, and not consistent for DAXSS
+
 
     'COMMENTa': ('COMMENT', 'ATTITUDE-EPHEMERIS'),
     'ECLIPSE': ('ECLIPSE','Spacecraft in eclipse','int'),
@@ -258,7 +276,7 @@ m3sav_to_fits = {
     'SPSD2': ('SPS_DAT2', 'Placeholder'),
     'SPSD3': ('SPS_DAT3', 'Placeholder'),
     'SPSD4': ('SPS_DAT4', 'Placeholder'),
-    'SPS_NUM_SAMPLES': ('SPS_NSMP', 'Number of samples taken by the SPS', 'int'),#DAL check description
+    'SPS_NUM_SAMPLES': ('SPS_NSMP', 'Number of samples taken by the SPS', 'int'),
 
     'COMMENTd': ('COMMENT', 'X-RAY SPECTROMETER (X123)'),
     'X123_FAST_COUNT': ('X123FAST', 'Total counts in X123 fast counter','int'),
@@ -276,34 +294,20 @@ m3sav_to_fits = {
     'X123_WRITE_ERRORS': ('X123WERR', 'Write errors detected by the X123 processor','int'),
     'X123_CMP_INFO': ('X123COMP', 'Information from the X123 processor','int'),
     'X123_SPECT_LEN': ('X123SLEN', 'Length of the spectrum (in bytes) from the X123','int'),
-    'X123_GROUP_COUNT': None,#(,'int'), #DAL This might be the same as general purpose counter in minxss-1 and -2 but not sure.
+    'X123_GROUP_COUNT': None, #This is always 0 so just skip it
     'X123_SPECTRUM': None, #This is the FITS array data
 
-
-    'SEQ_FLAG': ('SEQ_FLAG', 'Sequence flag'),
-    'SEQ_COUNT': ('SEQCOUNT','14-bit Source Sequence Counter','int'),
-    'DATA_LENGTH': ('DATALEN','Packet Data Length','int'),
-    'TIME': ('TIME','[s] Uncorrected GPS time of HK packet creation'),
-    'LOCKOUT_TIMEOUTCOUNTER': ('LOCKOUT', '[s] Lockout Timeout Countdown','int'),
-    'INSTRUMENT_HEATERSETPOINT': ('INST_HSP','[degC] Instrument Heater Setpoint, 255=OFF','int'),
-    'TIME_OFFSET': ('T_OFFSET','[ms] Time Offset during last RTC sync','int'),
-    'PICOSIM_TEMP': None,#(),#DAL figure out what this is
-    'SCI_SPARES': None,#(,'int'),#DAL figure out what this is
-    'PICOSIM_INTEG_TIME': None,#(,'int'),#DAL figure out what this is
-    'PICOSIM_DATA': None,#(),#DAL figure out what this is
-    'PICOSIM_NUM_SAMPLES': None,#(),#DAL figure out what this is
-    'SPARE_ERRORS': None,#(,'int'),#DAL figure out what this is
-    'CHECKBYTES': ('CHCKBYTE','Housekeeping Packet Checkbytes','int'),
-    'SYNCWORD': ('SYNCWORD','Packet Sync Word (0xA5A5)'),#DAL check that A5A5 is correct for DAXSS
-    'CHECKBYTES_CALCULATED': ('CHCKCALC','Checkbytes Calculated','int'),
-    'CHECKBYTES_VALID': ('CHCKVALD','Checkbytes Valid','int'),
-    'TIME_JD': ('TIME_JD','Julian date'),
-    'TIME_GPS': ('TIME_GPS', 'GPS Time of Observation'),
-    'TIME_ISO': ('DATE-OBS', 'Placeholder'),
-    'TIME_HUMAN': ('TIMEHUMN','Same as DATE-OBS, T removed'),
-    'TIME_YD': ('TIME_YD', 'Time year-day'),
+    ######
+    #Skip the PicoSIM for now. Probably should go in a 2nd HDU as an ASCII or binary table
+    ######
+    #'COMMENTe': ('COMMENT', 'small Solar Irradiance Measurement (PicoSIM)'),
+    #'PICOSIM_TEMP': ('PS_TEMP', '[degC] Temperature of the picoSIM', 'int'),
+    #'SCI_SPARES': None, #This is always 0 so just skip it
+    #'PICOSIM_INTEG_TIME': ('PS_INTEG', '[?] Integration time of the picoSIM','int'),#check units
+    #'PICOSIM_DATA': None,#(),#this is a 6-element array (floating point in principle, but seems to be int)
+    #'PICOSIM_NUM_SAMPLES': None,#(),#this is a 6-element array, ints
+    #'SPARE_ERRORS': None, #This is always 0 so just skip it
 }
-
 
 if __name__ == "__main__":
     N = 10
