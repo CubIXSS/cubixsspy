@@ -309,7 +309,7 @@ if __name__ == "__main__":
     N = 10
 
     parser = argparse.ArgumentParser(
-        description='Create FITS files from MinXSS IDL savfile dataset',
+        description='Create FITS files from MinXSS/DAXSS IDL savfile dataset',
     )
     parser.add_argument('dataset',type=str,help='Path to input savfile dataset')
     parser.add_argument('output',type=str,help='Directory for output FITS files')
