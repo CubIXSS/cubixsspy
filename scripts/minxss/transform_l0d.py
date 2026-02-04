@@ -313,13 +313,13 @@ m3sav_to_fits = {
 }
 
 if __name__ == "__main__":
-    N = 10
 
     parser = argparse.ArgumentParser(
         description='Create FITS files from MinXSS/DAXSS IDL savfile dataset',
     )
     parser.add_argument('dataset',type=str,help='Path to input savfile dataset')
     parser.add_argument('output',type=str,help='Directory for output FITS files')
+    parser.add_argument('-N',type=int,help='Only process the first N records')
     args = parser.parse_args()
 
     source_path = args.dataset
@@ -334,6 +334,7 @@ if __name__ == "__main__":
 
     num_records = dataset['X123_SPECTRUM'].shape[0]
     print(f"There are {num_records} records")
+    N = args.N if args.N else num_records
 
     match (int(dataset['FLIGHT_MODEL'][0])):
         case 1:
@@ -401,4 +402,3 @@ if __name__ == "__main__":
         hdul.writeto(os.path.join(this_out_dir, out_filename), overwrite=True, checksum=False)
         #don't need a HDU CHECKSUM, and already have X123SLOW which is the DATASUM.
         hdul.close()
-
