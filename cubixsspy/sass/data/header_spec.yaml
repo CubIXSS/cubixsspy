@@ -1,0 +1,81 @@
+Base:
+    Essential Information:
+      overrides:
+        INSTRMNT: "SASS"
+    World Coordinate System:
+    Spacecraft Housekeeping:
+    Attitude-ephemeris:
+    Sun Position Sensor (SPS):
+    X-ray Photometer (XP):
+    X-ray Spectrometer (X123):
+
+Kinds:
+    L0:
+      overrides:
+        LEVEL: "0"
+
+    L1:
+      overrides:
+        LEVEL: "1"
+
+    L2:
+      overrides:
+        LEVEL: "2"
+
+    L3:
+      overrides:
+        LEVEL: "3"
+
+    thin:
+
+    thick:
+
+    medium:
+
+    al:
+
+Products:
+    S0S1:
+        kinds: [L0, thin]
+        overrides:
+          PRODCODE: "S0S1"
+
+    S0S2:
+        kinds: [L0, medium]
+        overrides:
+          PRODCODE: "S0S2"
+
+    S0S3:
+        kinds: [L0, thick]
+        overrides:
+          PRODCODE: "S0S3"
+
+    S0C1:
+      kinds: [L0, al]
+      overrides:
+          PRODCODE: "S0C1"
+
+    S1S1:
+      kinds: [L1, thin]
+      overrides:
+          PRODCODE: "S1S1"
+
+    S1S2:
+      kinds: [ L1, medium]
+      overrides:
+          PRODCODE: "S1S2"
+
+    S1S3:
+      kinds: [ L1, thick]
+      overrides:
+          PRODCODE: "S1S3"
+
+    S1C1:
+      kinds: [ L1, al]
+      overrides:
+          PRODCODE: "S1C1"
+
+    S2HD:
+      kinds: [ L2 ]
+      overrides:
+        PRODCODE: "S2HD"
