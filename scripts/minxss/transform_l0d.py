@@ -54,8 +54,8 @@ def fixup_header(dataset: np.record = None, header: fits.Header = None)->fits.He
                 header.set('SPS_X', dataset['SPS_X_HK'][i].item()/10000*3, '[deg] Measured relative sun position', after='SPS_YHK')
                 header.set('SPS_Y', dataset['SPS_Y_HK'][i].item()/10000*3, '[deg] Measured relative sun position', after='SPS_X')
             except ValueError:
-                header['SPS_X'] = ("NaN", '[deg] Measured relative sun position')
-                header['SPS_Y'] = ("NaN", '[deg] Measured relative sun position')
+                header.set('SPS_X', "NaN", '[deg] Measured relative sun position', after='SPS_YHK')
+                header.set('SPS_Y', "NaN", '[deg] Measured relative sun position', after='SPS_X')
 
             header.set('SPS_DAT1', int(dataset['SPS_DATA_SCI'][i][0].item()), '[adu] total signal in SPS diode 1', after='SPS_Y')
             header.set('SPS_DAT2', int(dataset['SPS_DATA_SCI'][i][1].item()), '[adu] total signal in SPS diode 2', after='SPS_DAT1')
@@ -66,11 +66,11 @@ def fixup_header(dataset: np.record = None, header: fits.Header = None)->fits.He
             header['TELESCOP'] = 'MinXSS-'+str(header['TELESCOP'])
             header['DATE-OBS'] = header['DATE-OBS'][:-1] #DAL should remove this comment, but put in here to check with fitsverify
             try:
-                header.set('SPS_X', dataset['SPS_X_HK'][i].item()/10000*3, '[deg] Measured relative sun position', after='SPS_YHK')
-                header.set('SPS_Y', dataset['SPS_Y_HK'][i].item()/10000*3, '[deg] Measured relative sun position', after='SPS_X')
+                header.set('SPS_X', dataset['SCI_SPS_X'][i].item()/10000*3, '[deg] Measured relative sun position', after='SPS_YHK')
+                header.set('SPS_Y', dataset['SCI_SPS_Y'][i].item()/10000*3, '[deg] Measured relative sun position', after='SPS_X')
             except ValueError:
-                header['SPS_X'] = ("NaN", '[deg] Measured relative sun position')
-                header['SPS_Y'] = ("NaN", '[deg] Measured relative sun position')
+                header.set('SPS_X', "NaN", '[deg] Measured relative sun position', after='SPS_YHK')
+                header.set('SPS_Y', "NaN", '[deg] Measured relative sun position', after='SPS_X')
             header.set('SPS_DAT1', int(dataset['SPS_DATA'][i][0].item()), '[adu] total signal in SPS diode 1', after='SPS_Y')
             header.set('SPS_DAT2', int(dataset['SPS_DATA'][i][1].item()), '[adu] total signal in SPS diode 2', after='SPS_DAT1')
             header.set('SPS_DAT3', int(dataset['SPS_DATA'][i][2].item()), '[adu] total signal in SPS diode 3', after='SPS_DAT2')
@@ -268,9 +268,11 @@ m3sav_to_fits = {
 
     'COMMENTb': ('COMMENT', 'SUN POSITION SENSOR (SPS)'),
     'SPS_BOARD_TEMP': ('SPS_TEMP', '[degC] Temperature measured on SPS power board'),
-    'SCI_SPS_SUM': (), #DAL is this SPS_SUM_HK or something else?
-    'SCI_SPS_X': (), #DAL is this the _HK or the _DEG?
-    'SCI_SPS_Y': (), #DAL is this the _HK or the _DEG?
+    'SCI_SPS_SUM': ('SPS_SUM', '[fC/s] Sum of the four fine sun sensor diodes'), #DAL check vals
+    'SCI_SPS_X': ('SPS_XHK', 'Measured relative sun position (dimensionless)','int'), #DAL check vals
+    'SCI_SPS_Y': ('SPS_YHK', 'Measured relative sun position (dimensionless)','int'), #DAL check vals
+    'SPS_X_DEG': ('SPS_X', 'Placeholder'),
+    'SPS_Y_DEG': ('SPS_Y', 'Placeholder'),
 #    'SPS_DATA': (), replace with below
     'SPSD1': ('SPS_DAT1', 'Placeholder'),
     'SPSD2': ('SPS_DAT2', 'Placeholder'),
