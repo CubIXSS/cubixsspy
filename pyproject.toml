@@ -17,6 +17,8 @@ dependencies = [
     "sunpy",
     "ndcube",
     "space-packet-parser==6.0.0",
+    "pandas",
+    "pytest==9.0.2",
 ]
 requires-python = ">=3.10"
 authors = [
@@ -61,6 +63,9 @@ Homepage = "https://github.com/CubIXSS/cubixsspy"
 Documentation = "https://readthedocs.org"
 Repository = "https://github.com/CubIXSS/cubixsspy"
 "Bug Tracker" = "https://github.com/CubIXSS/cubixsspy/issues"
+
+[tool.setuptools]
+packages = ["cubixsspy"]
 
 [tool.codespell]
 skip = "*.fts,*.fits,venv,*.pro,*.asdf,*.ipynb"
