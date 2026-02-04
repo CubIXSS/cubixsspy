@@ -63,8 +63,9 @@ def fixup_header(dataset: np.record = None, header: fits.Header = None)->fits.He
             header.set('SPS_DAT4', int(dataset['SPS_DATA_SCI'][i][3].item()), '[adu] total signal in SPS diode 4', after='SPS_DAT3')
 
         case 3:
-            header['TELESCOP'] = 'MinXSS-'+str(header['TELESCOP'])
-            header['DATE-OBS'] = header['DATE-OBS'][:-1] #DAL should remove this comment, but put in here to check with fitsverify
+            header.set('TELESCOP', 'DAXSS')
+            #the '[:-1]' removes the illegal-for-FITS 'Z' at the end of the timestamp
+            header.set('DATE-OBS',header['DATE-OBS'][:-1],'')
             try:
                 header.set('SPS_X', dataset['SCI_SPS_X'][i].item()/10000*3, '[deg] Measured relative sun position', after='SPS_YHK')
                 header.set('SPS_Y', dataset['SCI_SPS_Y'][i].item()/10000*3, '[deg] Measured relative sun position', after='SPS_X')
