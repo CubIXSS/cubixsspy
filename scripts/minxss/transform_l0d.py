@@ -264,7 +264,7 @@ m3sav_to_fits = {
     "EARTH_SUN_DISTANCE": ("DSUN", "[AU] Distance from satellite to Sun center"),
     "SPACECRAFT_IN_SAA": ("IN_SAA", "Spacecraft in the South Atlantic Anomaly?","int"),
     "SOLAR_ZENITH_ANGLE": ("SUN_ZNTH", "[deg] Solar zenith angle at time of measurement"),
-    "TANGENT_RAY_HEIGHT": ("TANRAYHT", "[km] Tangent ray height in Earth\"s atmosphere"),
+    "TANGENT_RAY_HEIGHT": ("TANRAYHT", "[km] Tangent ray height in Earth's atmosphere"),
     "TRH_LONGITUDE": ("TRH_LONG", "[deg] Earth longitude at tangent ray low point"),
     "TRH_LATITUDE": ("TRH_LAT", "[deg] Earth latitude at tangent ray low point"),
 
