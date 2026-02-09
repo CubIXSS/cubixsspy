@@ -1,19 +1,47 @@
-import os
 import argparse
-from scipy.io import readsav
+from pathlib import Path
+
 import numpy as np
 from astropy.io import fits
-from tqdm import tqdm
 from dateutil.parser import parse as parse_datetime_str
+from scipy.io import readsav
+from tqdm import tqdm
 
-def append_section_label(header: fits.Header = None, secTitle: str = "")->fits.Header:
+
+def append_section_label(header: fits.Header = None, sectitle: str = "")->fits.Header:
+    """Append a section label to a FITS header as a COMMENT card.
+
+    Parameters
+    ----------
+    header : fits.Header
+        the FITS header object to which to append the section label COMMENT card
+    sectitle : str
+        The section title to write
+
+    Returns
+    -------
+    fits.Header
+        the input header with the section label appeneded at the end
+    """
     header.append(
-        ("COMMENT",(f"----- {secTitle} ").ljust(72,"-")),
-        end=True
+        ("COMMENT",(f"----- {sectitle} ").ljust(72,"-")),
+        end=True,
         )
     return header
 
 def add_wcs_to_header(header: fits.Header = None)->fits.Header:
+    """Add WCS information to the end of the FITS header.
+
+    Parameters
+    ----------
+    header : fits.Header
+        the FITS header object to which to append the WCS information
+
+    Returns
+    -------
+    fits.Header
+        the input header with the WCS information appended
+    """
     header = append_section_label(header, "WORLD COORDINATE SYSTEM")
 
     header.append(("WCSNAME", "Detector Channel"), end=True)
@@ -45,38 +73,57 @@ def add_wcs_to_header(header: fits.Header = None)->fits.Header:
     return header
 
 def fixup_header(dataset: np.record = None, header: fits.Header = None)->fits.Header:
+    """Fix up the MinXSS/DAXSS header with info that can not be directly translated from the input file.
 
+    In particular, this sets the TELESCOP field, mnakes the DATE-OBS FITS-compliant, calculates the
+    SPS_X and SPS_Y fields from the housekeeping data, writes out the raw SPS data values into SPS_DATn,
+    converts temperatures into Kelvin, computes a DSUN_OBS in meters from the DSUN in AU.
+
+    Parameters
+    ----------
+    dataset : np.record
+        the input dataset (from the IDL .sav file) from which to pull information
+    header : fits.Header
+        The input FITS header that that is mostly-translated
+
+    Returns
+    -------
+    fits.Header
+        the input header with some values changed or added
+    """
+    sps_deg_string = "[deg] Measured relative sun position"
+    sps_dat_string = "[adu] total signal in SPS diode"
     match header["TELESCOP"]:
         case 1 | 2:
             header["TELESCOP"] = "MinXSS-"+str(header["TELESCOP"])
             #the "[:-1]" removes the illegal-for-FITS "Z" at the end of the timestamp
             header["DATE-OBS"] = dataset["TIME"][i]["ISO"].item().decode("utf-8")[:-1]
             try:
-                header.set("SPS_X", dataset["SPS_X_HK"][i].item()/10000*3, "[deg] Measured relative sun position", after="SPS_YHK")
-                header.set("SPS_Y", dataset["SPS_Y_HK"][i].item()/10000*3, "[deg] Measured relative sun position", after="SPS_X")
+                header.set("SPS_X", dataset["SPS_X_HK"][i].item()/10000*3, sps_deg_string, after="SPS_YHK")
+                header.set("SPS_Y", dataset["SPS_Y_HK"][i].item()/10000*3, sps_deg_string, after="SPS_X")
             except ValueError:
-                header.set("SPS_X", "NaN", "[deg] Measured relative sun position", after="SPS_YHK")
-                header.set("SPS_Y", "NaN", "[deg] Measured relative sun position", after="SPS_X")
+                header.set("SPS_X", "NaN", sps_deg_string, after="SPS_YHK")
+                header.set("SPS_Y", "NaN", sps_deg_string, after="SPS_X")
 
-            header.set("SPS_DAT1", int(dataset["SPS_DATA_SCI"][i][0].item()), "[adu] total signal in SPS diode 1", after="SPS_Y")
-            header.set("SPS_DAT2", int(dataset["SPS_DATA_SCI"][i][1].item()), "[adu] total signal in SPS diode 2", after="SPS_DAT1")
-            header.set("SPS_DAT3", int(dataset["SPS_DATA_SCI"][i][2].item()), "[adu] total signal in SPS diode 3", after="SPS_DAT2")
-            header.set("SPS_DAT4", int(dataset["SPS_DATA_SCI"][i][3].item()), "[adu] total signal in SPS diode 4", after="SPS_DAT3")
+            header.set("SPS_DAT1", int(dataset["SPS_DATA_SCI"][i][0].item()), f"{sps_dat_string} 1", after="SPS_Y")
+            header.set("SPS_DAT2", int(dataset["SPS_DATA_SCI"][i][1].item()), f"{sps_dat_string} 2", after="SPS_DAT1")
+            header.set("SPS_DAT3", int(dataset["SPS_DATA_SCI"][i][2].item()), f"{sps_dat_string} 3", after="SPS_DAT2")
+            header.set("SPS_DAT4", int(dataset["SPS_DATA_SCI"][i][3].item()), f"{sps_dat_string} 4", after="SPS_DAT3")
 
         case 3:
             header.set("TELESCOP", "DAXSS")
             #the "[:-1]" removes the illegal-for-FITS "Z" at the end of the timestamp
             header.set("DATE-OBS",header["DATE-OBS"][:-1],"")
             try:
-                header.set("SPS_X", dataset["SCI_SPS_X"][i].item()/10000*3, "[deg] Measured relative sun position", after="SPS_YHK")
-                header.set("SPS_Y", dataset["SCI_SPS_Y"][i].item()/10000*3, "[deg] Measured relative sun position", after="SPS_X")
+                header.set("SPS_X", dataset["SCI_SPS_X"][i].item()/10000*3, sps_deg_string, after="SPS_YHK")
+                header.set("SPS_Y", dataset["SCI_SPS_Y"][i].item()/10000*3, sps_deg_string, after="SPS_X")
             except ValueError:
                 header.set("SPS_X", "NaN", "[deg] Measured relative sun position", after="SPS_YHK")
                 header.set("SPS_Y", "NaN", "[deg] Measured relative sun position", after="SPS_X")
-            header.set("SPS_DAT1", int(dataset["SPS_DATA"][i][0].item()), "[adu] total signal in SPS diode 1", after="SPS_Y")
-            header.set("SPS_DAT2", int(dataset["SPS_DATA"][i][1].item()), "[adu] total signal in SPS diode 2", after="SPS_DAT1")
-            header.set("SPS_DAT3", int(dataset["SPS_DATA"][i][2].item()), "[adu] total signal in SPS diode 3", after="SPS_DAT2")
-            header.set("SPS_DAT4", int(dataset["SPS_DATA"][i][3].item()), "[adu] total signal in SPS diode 4", after="SPS_DAT3")
+            header.set("SPS_DAT1", int(dataset["SPS_DATA"][i][0].item()), f"{sps_dat_string} 1", after="SPS_Y")
+            header.set("SPS_DAT2", int(dataset["SPS_DATA"][i][1].item()), f"{sps_dat_string} 2", after="SPS_DAT1")
+            header.set("SPS_DAT3", int(dataset["SPS_DATA"][i][2].item()), f"{sps_dat_string} 3", after="SPS_DAT2")
+            header.set("SPS_DAT4", int(dataset["SPS_DATA"][i][3].item()), f"{sps_dat_string} 4", after="SPS_DAT3")
 
         case _:
             print("Invalid MinXSS Flight Model in fixup_header, got " + str(header["TELESCOP"]))
@@ -107,6 +154,8 @@ def fixup_header(dataset: np.record = None, header: fits.Header = None)->fits.He
 #Otherwise, it adds a placeholder FITS value and comment.
 #the placeholders should be taken care of in fixup_header() above.
 
+TUPLE_SIZE_NOT_INT = 2
+TUPLE_SIZE_WITH_INT = 3
 
 sav_to_fits = {
     "FLIGHT_MODEL": ("TELESCOP", "MinXSS Flight Model","int"),
@@ -251,7 +300,7 @@ m3sav_to_fits = {
     "CHECKBYTES": ("CHCKBYTE","Housekeeping Packet Checkbytes","int"),
     "CHECKBYTES_CALCULATED": ("CHCKCALC","Checkbytes Calculated","int"),
     "CHECKBYTES_VALID": ("CHCKVALD","Checkbytes Valid","int"),
-    "SYNCWORD": None,#("SYNCWORD","Packet Sync Word (0xA5A5)","int"),#this is a level 0c data product, and not consistent for DAXSS
+    "SYNCWORD": None,#this is a level 0c data product, and not consistent for DAXSS
 
 
     "COMMENTa": ("COMMENT", "ATTITUDE-EPHEMERIS"),
@@ -325,17 +374,17 @@ if __name__ == "__main__":
 
     source_path = args.dataset
     out_path = args.output
-    os.makedirs(out_path, exist_ok=True)
+    Path(out_path).mkdir(parents=True, exist_ok=True)
 
     savdata = readsav(source_path)
-    dataset = savdata[list(savdata)[0]]
+    dataset = next(iter(savdata))
 
     # Accessing variables
     print("Variables in the file:", list(dataset.dtype.names))
 
     num_records = dataset["X123_SPECTRUM"].shape[0]
     print(f"There are {num_records} records")
-    N = args.N if args.N else num_records
+    N = args.N or num_records
 
     match (int(dataset["FLIGHT_MODEL"][0])):
         case 1:
@@ -358,9 +407,9 @@ if __name__ == "__main__":
             case 3:
                 dt = parse_datetime_str(dataset["TIME_ISO"][i])
 
-        out_filename = f"{mission}_L0d_{dt.strftime("%Y%m%dT%H%M%S")}_v1.fits"
-        this_out_dir= os.path.join(out_path, f"{dt.year:04d}/{dt.month:02d}/{dt.day:02d}")
-        os.makedirs(this_out_dir, exist_ok=True)
+        out_filename = f'{mission}_L0d_{dt.strftime("%Y%m%dT%H%M%S")}_v1.fits'
+        this_out_dir= Path(out_path) / f"{dt.year:04d}/{dt.month:02d}/{dt.day:02d}"
+        Path(this_out_dir).mkdir(parents=True, exist_ok=True)
 
         minxss_header = fits.Header()
 
@@ -371,14 +420,14 @@ if __name__ == "__main__":
         #insertion order starting from Python 3.7.
 
         for sav_label,fits_label in conversion_dict.items():
-            if fits_label==None:
+            if fits_label is None:
                 continue
             try:
                 if isinstance(dataset[sav_label][i], bytes):
                     dataset[sav_label][i]=dataset[sav_label][i].decode()
-                if len(fits_label)==2:
+                if len(fits_label)==TUPLE_SIZE_NOT_INT:
                     minxss_header.append( (fits_label[0], dataset[sav_label][i], fits_label[1]), end=True)
-                if len(fits_label)==3:
+                if len(fits_label)==TUPLE_SIZE_WITH_INT:
                     minxss_header.append( (fits_label[0], int(dataset[sav_label][i]), fits_label[1]), end=True)
             except ValueError: #Handle COMMENTs, Placeholders, and NaNs
                 if fits_label[0] == "COMMENT":
@@ -386,7 +435,7 @@ if __name__ == "__main__":
                 elif fits_label[1] == "Placeholder":
                     minxss_header.append(
                         (fits_label[0],("----- " + fits_label[1] + " ").ljust(72,"-")),
-                        end=True
+                        end=True,
                         )
                 elif np.isnan(dataset[sav_label][i]):
                     minxss_header.append( (fits_label[0], "NaN", fits_label[1]), end=True)
@@ -397,9 +446,9 @@ if __name__ == "__main__":
 
         minxss_header = fixup_header(dataset, minxss_header)
 
-        minxss_header["HISTORY"] = os.path.basename(source_path)
+        minxss_header["HISTORY"] = Path(source_path).name
 
         hdul = fits.HDUList([fits.PrimaryHDU(data=dataset["X123_SPECTRUM"][i].astype(np.uint16),header=minxss_header)])
-        hdul.writeto(os.path.join(this_out_dir, out_filename), overwrite=True, checksum=False)
+        hdul.writeto(Path(this_out_dir) / out_filename, overwrite=True, checksum=False)
         #don't need a HDU CHECKSUM, and already have X123SLOW which is the DATASUM.
         hdul.close()
