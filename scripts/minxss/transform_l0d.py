@@ -377,7 +377,7 @@ if __name__ == "__main__":
     Path(out_path).mkdir(parents=True, exist_ok=True)
 
     savdata = readsav(source_path)
-    dataset = next(iter(savdata))
+    dataset = savdata[next(iter(savdata))]
 
     # Accessing variables
     print("Variables in the file:", list(dataset.dtype.names))
