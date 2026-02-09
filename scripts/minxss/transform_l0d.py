@@ -114,7 +114,7 @@ def fixup_header(dataset: np.record = None, header: fits.Header = None)->fits.He
             header.set("TELESCOP", "DAXSS")
             #the "[:-1]" removes the illegal-for-FITS "Z" at the end of the timestamp
             header.set("DATE-OBS",header["DATE-OBS"][:-1],"")
-            try:
+            try: # TODO(DAL): #026
                 header.set("SPS_X", dataset["SCI_SPS_X"][i].item()/10000*3, sps_deg_string, after="SPS_YHK")
                 header.set("SPS_Y", dataset["SCI_SPS_Y"][i].item()/10000*3, sps_deg_string, after="SPS_X")
             except ValueError:
@@ -319,9 +319,9 @@ m3sav_to_fits = {
 
     "COMMENTb": ("COMMENT", "SUN POSITION SENSOR (SPS)"),
     "SPS_BOARD_TEMP": ("SPS_TEMP", "[degC] Temperature measured on SPS power board"),
-    "SCI_SPS_SUM": ("SPS_SUM", "[fC/s] Sum of the four fine sun sensor diodes"), #DAL check vals
-    "SCI_SPS_X": ("SPS_XHK", "Measured relative sun position (dimensionless)","int"), #DAL check vals
-    "SCI_SPS_Y": ("SPS_YHK", "Measured relative sun position (dimensionless)","int"), #DAL check vals
+    "SCI_SPS_SUM": ("SPS_SUM", "[fC/s] Sum of the four fine sun sensor diodes"), # TODO(DAL): #026
+    "SCI_SPS_X": ("SPS_XHK", "Measured relative sun position (dimensionless)","int"), # TODO(DAL): #026
+    "SCI_SPS_Y": ("SPS_YHK", "Measured relative sun position (dimensionless)","int"), # TODO(DAL): #026
     "SPS_X_DEG": ("SPS_X", "Placeholder"),
     "SPS_Y_DEG": ("SPS_Y", "Placeholder"),
 #    "SPS_DATA": (), replace with below
@@ -349,18 +349,18 @@ m3sav_to_fits = {
     "X123_SPECT_LEN": ("X123SLEN", "Length of the spectrum (in bytes) from the X123","int"),
     "X123_GROUP_COUNT": None, #This is always 0 so just skip it
     "X123_SPECTRUM": None, #This is the FITS array data
-
-    ######
-    #Skip the PicoSIM for now. Probably should go in a 2nd HDU as an ASCII or binary table
-    ######
-    #"COMMENTe": ("COMMENT", "small Solar Irradiance Measurement (PicoSIM)"),
-    #"PICOSIM_TEMP": ("PS_TEMP", "[degC] Temperature of the picoSIM", "int"),
-    #"SCI_SPARES": None, #This is always 0 so just skip it
-    #"PICOSIM_INTEG_TIME": ("PS_INTEG", "[?] Integration time of the picoSIM","int"),#check units
-    #"PICOSIM_DATA": None,#(),#this is a 6-element array (floating point in principle, but seems to be int)
-    #"PICOSIM_NUM_SAMPLES": None,#(),#this is a 6-element array, ints
-    #"SPARE_ERRORS": None, #This is always 0 so just skip it
 }
+"""
+    #Skip the PicoSIM for now. Probably should go in a 2nd HDU as an ASCII or binary table
+    "COMMENTe": ("COMMENT", "small Solar Irradiance Measurement (PicoSIM)"),
+    "PICOSIM_TEMP": ("PS_TEMP", "[degC] Temperature of the picoSIM", "int"),
+    "SCI_SPARES": None, #This is always 0 so just skip it
+    "PICOSIM_INTEG_TIME": ("PS_INTEG", "[?] Integration time of the picoSIM","int"),#check units
+    "PICOSIM_DATA": None,#(),#this is a 6-element array (floating point in principle, but seems to be int)
+    "PICOSIM_NUM_SAMPLES": None,#(),#this is a 6-element array, ints
+    "SPARE_ERRORS": None, #This is always 0 so just skip it
+"""
+
 
 if __name__ == "__main__":
 
