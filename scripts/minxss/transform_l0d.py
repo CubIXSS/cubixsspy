@@ -295,7 +295,7 @@ m3sav_to_fits = {
     "SEQ_COUNT": ("SEQCOUNT","14-bit Source Sequence Counter","int"),
     "DATA_LENGTH": ("DATALEN","Packet Data Length","int"),
     "LOCKOUT_TIMEOUTCOUNTER": ("LOCKOUT", "[s] Lockout Timeout Countdown","int"),
-    "INSTRUMENT_HEATERSETPOINT": ("INST_HSP","[degC] Instrument Heater Setpoint, 255=OFF","int"),
+    "INSTRUMENT_HEATERSETPOINT": ("INST_HSP","Instrument Heater Setpoint, -128=OFF","int"), # TODO(DAL): was "[degC]", "255=OFF"
     "TIME_OFFSET": ("T_OFFSET","[ms] Time Offset during last RTC sync","int"),
     "CHECKBYTES": ("CHCKBYTE","Housekeeping Packet Checkbytes","int"),
     "CHECKBYTES_CALCULATED": ("CHCKCALC","Checkbytes Calculated","int"),
