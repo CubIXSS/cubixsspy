@@ -9,6 +9,14 @@ cubixsspy.data
 
 
 
+Attributes
+----------
+
+.. autoapisummary::
+
+   cubixsspy.data._ROOT
+
+
 Classes
 -------
 
@@ -22,9 +30,15 @@ Functions
 
 .. autoapisummary::
 
-   cubixsspy.data._get_header_csv_path
-   cubixsspy.data._append_wcs
-   cubixsspy.data.construct_header
+   cubixsspy.data.determine_instrument
+   cubixsspy.data.determine_level
+   cubixsspy.data.load_omniheader
+   cubixsspy.data.load_instrument_spec
+   cubixsspy.data._determine_omits_and_overrides
+   cubixsspy.data._filter_product_from_instrument_spec
+   cubixsspy.data.load_template_header
+   cubixsspy.data.add_wcs_to_header
+   cubixsspy.data.write_ndcube_to_fits
 
 
 Module Contents
@@ -47,24 +61,97 @@ Module Contents
    .. py:attribute:: SPS
 
 
-.. py:function:: _get_header_csv_path(instrument: Instrument, level: int) -> pathlib.Path
+.. py:data:: _ROOT
 
-.. py:function:: _append_wcs(hdr: astropy.io.fits.Header, wcs: astropy.wcs.WCS) -> None
+.. py:function:: determine_instrument(product_code: str) -> Instrument
 
-.. py:function:: construct_header(instrument: Instrument, level: int, wcs: astropy.wcs.WCS, wcs_position: str = 'start') -> astropy.io.fits.Header
+   Determine the instrument from a product code.
 
-   Construct the header for a specific product.
+   :param product_code: valid product code
+   :type product_code: str
 
-   :param instrument: which instrument this product corresponds to
-   :type instrument: Instrument
-   :param level: level of the product
-   :type level: int
-   :param wcs: world coordinate system information to put in header
+   :returns: the enumerated instrument associated with this product code
+   :rtype: Instrument
+
+
+.. py:function:: determine_level(product_code: str) -> str
+
+   Determine level of product from code.
+
+   :param product_code: valid product code
+   :type product_code: str
+
+   :returns: the level of the product
+   :rtype: str
+
+
+.. py:function:: load_omniheader(path: str | pathlib.Path | None = None) -> pandas.DataFrame
+
+   Load full metadata specifications.
+
+
+.. py:function:: load_instrument_spec(product_code: str) -> dict[str, Any]
+
+   Load data product metadata specifications.
+
+
+.. py:function:: _determine_omits_and_overrides(instrument_spec: dict, product_def: dict) -> tuple[list[str], dict[str, str]]
+
+   Determine the specific product omits and overrides.
+
+   :param instrument_spec: the full instrument specification
+   :type instrument_spec: dict
+   :param product_def: the detailed product definition
+   :type product_def: dict
+
+   :returns: the first element is a list of keywords to omit,
+             the second element is a mapping of keywords to new values to override
+   :rtype: tuple[list[str], dict[str, str]]
+
+
+.. py:function:: _filter_product_from_instrument_spec(instrument_spec: dict, product_code: str) -> dict
+
+   Get the specific product definition from the full instrument specification.
+
+   :param instrument_spec: full instrument specification
+   :type instrument_spec: dict
+   :param product_code: a valid product code
+   :type product_code: str
+
+   :returns: the product definition for this code
+   :rtype: dict
+
+
+.. py:function:: load_template_header(product_code: str, omniheader_path: str | None = None) -> astropy.io.fits.Header
+
+   Get a template header for a specific product code.
+
+   :param product_code: valid product code
+   :type product_code: str
+   :param omniheader_path: the path to the omniheader, if None then defaults to standard location
+   :type omniheader_path: str | None
+
+   :returns: a header to use for this product code
+   :rtype: Header
+
+
+.. py:function:: add_wcs_to_header(header: astropy.io.fits.Header, wcs: astropy.wcs.WCS, section: str = 'World Coordinate System') -> astropy.io.fits.Header
+
+   Update the header with the world coordinate system.
+
+   :param header: a FITS header
+   :type header: Header
+   :param wcs: a world coordinate system
    :type wcs: WCS
-   :param wcs_position: "start" or "end" corresponding to where the WCS information should be inserted
-   :type wcs_position: str
+   :param section: section to play the world coordinate system info in
+   :type section: str
 
-   :returns: a constructed header for this product
-   :rtype: fits.Header
+   :returns: the update header
+   :rtype: Header
+
+
+.. py:function:: write_ndcube_to_fits(cube: ndcube.NDCube, filename: str, overwrite: bool = False) -> None
+
+   Write an NDCube as a FITS file.
 
 

@@ -1,0 +1,6 @@
+cubixsspy.sps
+=============
+
+.. py:module:: cubixsspy.sps
+
+

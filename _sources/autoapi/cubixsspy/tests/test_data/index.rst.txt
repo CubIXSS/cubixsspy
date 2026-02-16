@@ -1,0 +1,19 @@
+cubixsspy.tests.test_data
+=========================
+
+.. py:module:: cubixsspy.tests.test_data
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   cubixsspy.tests.test_data.test_adding_wcs_to_header
+
+
+Module Contents
+---------------
+
+.. py:function:: test_adding_wcs_to_header()
+

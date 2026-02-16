@@ -288,8 +288,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../sass/tests/index.html">cubixsspy.sass.tests</a></li>
 </ul>
 </details></li>
+<li class="toctree-l2"><a class="reference internal" href="../sps/index.html">cubixsspy.sps</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../tests/index.html">cubixsspy.tests</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="../tests/test_db/index.html">cubixsspy.tests.test_db</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tests/test_data/index.html">cubixsspy.tests.test_data</a></li>
 </ul>
 </details></li>
 </ul>
@@ -360,6 +361,17 @@
   <section id="module-cubixsspy.data">
 <span id="cubixsspy-data"></span><h1>cubixsspy.data<a class="headerlink" href="#module-cubixsspy.data" title="Link to this heading">#</a></h1>
 <p>Utilities for data handling.</p>
+<section id="attributes">
+<h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table autosummary">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cubixsspy.data._ROOT" title="cubixsspy.data._ROOT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_ROOT</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
 <section id="classes">
 <h2>Classes<a class="headerlink" href="#classes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table autosummary">
@@ -375,14 +387,32 @@
 <h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table autosummary">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#cubixsspy.data._get_header_csv_path" title="cubixsspy.data._get_header_csv_path"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_get_header_csv_path</span></code></a>(→ pathlib.Path)</p></td>
-<td><p></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cubixsspy.data.determine_instrument" title="cubixsspy.data.determine_instrument"><code class="xref py py-obj docutils literal notranslate"><span class="pre">determine_instrument</span></code></a>(→ Instrument)</p></td>
+<td><p>Determine the instrument from a product code.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#cubixsspy.data._append_wcs" title="cubixsspy.data._append_wcs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_append_wcs</span></code></a>(→ None)</p></td>
-<td><p></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#cubixsspy.data.determine_level" title="cubixsspy.data.determine_level"><code class="xref py py-obj docutils literal notranslate"><span class="pre">determine_level</span></code></a>(→ str)</p></td>
+<td><p>Determine level of product from code.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#cubixsspy.data.construct_header" title="cubixsspy.data.construct_header"><code class="xref py py-obj docutils literal notranslate"><span class="pre">construct_header</span></code></a>(→ astropy.io.fits.Header)</p></td>
-<td><p>Construct the header for a specific product.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cubixsspy.data.load_omniheader" title="cubixsspy.data.load_omniheader"><code class="xref py py-obj docutils literal notranslate"><span class="pre">load_omniheader</span></code></a>(→ pandas.DataFrame)</p></td>
+<td><p>Load full metadata specifications.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#cubixsspy.data.load_instrument_spec" title="cubixsspy.data.load_instrument_spec"><code class="xref py py-obj docutils literal notranslate"><span class="pre">load_instrument_spec</span></code></a>(→ dict[str, Any])</p></td>
+<td><p>Load data product metadata specifications.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cubixsspy.data._determine_omits_and_overrides" title="cubixsspy.data._determine_omits_and_overrides"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_determine_omits_and_overrides</span></code></a>(→ tuple[list[str], ...)</p></td>
+<td><p>Determine the specific product omits and overrides.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#cubixsspy.data._filter_product_from_instrument_spec" title="cubixsspy.data._filter_product_from_instrument_spec"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_filter_product_from_instrument_spec</span></code></a>(→ dict)</p></td>
+<td><p>Get the specific product definition from the full instrument specification.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cubixsspy.data.load_template_header" title="cubixsspy.data.load_template_header"><code class="xref py py-obj docutils literal notranslate"><span class="pre">load_template_header</span></code></a>(→ astropy.io.fits.Header)</p></td>
+<td><p>Get a template header for a specific product code.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#cubixsspy.data.add_wcs_to_header" title="cubixsspy.data.add_wcs_to_header"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_wcs_to_header</span></code></a>(→ astropy.io.fits.Header)</p></td>
+<td><p>Update the header with the world coordinate system.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cubixsspy.data.write_ndcube_to_fits" title="cubixsspy.data.write_ndcube_to_fits"><code class="xref py py-obj docutils literal notranslate"><span class="pre">write_ndcube_to_fits</span></code></a>(→ None)</p></td>
+<td><p>Write an NDCube as a FITS file.</p></td>
 </tr>
 </tbody>
 </table>
@@ -412,36 +442,143 @@
 
 </dd></dl>
 
-<dl class="py function">
-<dt class="sig sig-object py" id="cubixsspy.data._get_header_csv_path">
-<span class="sig-prename descclassname"><span class="pre">cubixsspy.data.</span></span><span class="sig-name descname"><span class="pre">_get_header_csv_path</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">instrument</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#cubixsspy.data.Instrument" title="cubixsspy.data.Instrument"><span class="pre">Instrument</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pathlib.Path</span></span></span><a class="headerlink" href="#cubixsspy.data._get_header_csv_path" title="Link to this definition">#</a></dt>
+<dl class="py data">
+<dt class="sig sig-object py" id="cubixsspy.data._ROOT">
+<span class="sig-prename descclassname"><span class="pre">cubixsspy.data.</span></span><span class="sig-name descname"><span class="pre">_ROOT</span></span><a class="headerlink" href="#cubixsspy.data._ROOT" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="cubixsspy.data._append_wcs">
-<span class="sig-prename descclassname"><span class="pre">cubixsspy.data.</span></span><span class="sig-name descname"><span class="pre">_append_wcs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">hdr</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">astropy.io.fits.Header</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wcs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">astropy.wcs.WCS</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#cubixsspy.data._append_wcs" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<dt class="sig sig-object py" id="cubixsspy.data.determine_instrument">
+<span class="sig-prename descclassname"><span class="pre">cubixsspy.data.</span></span><span class="sig-name descname"><span class="pre">determine_instrument</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">product_code</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#cubixsspy.data.Instrument" title="cubixsspy.data.Instrument"><span class="pre">Instrument</span></a></span></span><a class="headerlink" href="#cubixsspy.data.determine_instrument" title="Link to this definition">#</a></dt>
+<dd><p>Determine the instrument from a product code.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>product_code</strong> (<em>str</em>) – valid product code</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>the enumerated instrument associated with this product code</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#cubixsspy.data.Instrument" title="cubixsspy.data.Instrument">Instrument</a></p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="cubixsspy.data.construct_header">
-<span class="sig-prename descclassname"><span class="pre">cubixsspy.data.</span></span><span class="sig-name descname"><span class="pre">construct_header</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">instrument</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#cubixsspy.data.Instrument" title="cubixsspy.data.Instrument"><span class="pre">Instrument</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wcs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">astropy.wcs.WCS</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wcs_position</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'start'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">astropy.io.fits.Header</span></span></span><a class="headerlink" href="#cubixsspy.data.construct_header" title="Link to this definition">#</a></dt>
-<dd><p>Construct the header for a specific product.</p>
+<dt class="sig sig-object py" id="cubixsspy.data.determine_level">
+<span class="sig-prename descclassname"><span class="pre">cubixsspy.data.</span></span><span class="sig-name descname"><span class="pre">determine_level</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">product_code</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#cubixsspy.data.determine_level" title="Link to this definition">#</a></dt>
+<dd><p>Determine level of product from code.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>product_code</strong> (<em>str</em>) – valid product code</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>the level of the product</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cubixsspy.data.load_omniheader">
+<span class="sig-prename descclassname"><span class="pre">cubixsspy.data.</span></span><span class="sig-name descname"><span class="pre">load_omniheader</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#cubixsspy.data.load_omniheader" title="Link to this definition">#</a></dt>
+<dd><p>Load full metadata specifications.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cubixsspy.data.load_instrument_spec">
+<span class="sig-prename descclassname"><span class="pre">cubixsspy.data.</span></span><span class="sig-name descname"><span class="pre">load_instrument_spec</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">product_code</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#cubixsspy.data.load_instrument_spec" title="Link to this definition">#</a></dt>
+<dd><p>Load data product metadata specifications.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cubixsspy.data._determine_omits_and_overrides">
+<span class="sig-prename descclassname"><span class="pre">cubixsspy.data.</span></span><span class="sig-name descname"><span class="pre">_determine_omits_and_overrides</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">instrument_spec</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">product_def</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#cubixsspy.data._determine_omits_and_overrides" title="Link to this definition">#</a></dt>
+<dd><p>Determine the specific product omits and overrides.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>instrument</strong> (<a class="reference internal" href="#cubixsspy.data.Instrument" title="cubixsspy.data.Instrument"><em>Instrument</em></a>) – which instrument this product corresponds to</p></li>
-<li><p><strong>level</strong> (<em>int</em>) – level of the product</p></li>
-<li><p><strong>wcs</strong> (<em>WCS</em>) – world coordinate system information to put in header</p></li>
-<li><p><strong>wcs_position</strong> (<em>str</em>) – “start” or “end” corresponding to where the WCS information should be inserted</p></li>
+<li><p><strong>instrument_spec</strong> (<em>dict</em>) – the full instrument specification</p></li>
+<li><p><strong>product_def</strong> (<em>dict</em>) – the detailed product definition</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>a constructed header for this product</p>
+<dd class="field-even"><p>the first element is a list of keywords to omit,
+the second element is a mapping of keywords to new values to override</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>fits.Header</p>
+<dd class="field-odd"><p>tuple[list[str], dict[str, str]]</p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cubixsspy.data._filter_product_from_instrument_spec">
+<span class="sig-prename descclassname"><span class="pre">cubixsspy.data.</span></span><span class="sig-name descname"><span class="pre">_filter_product_from_instrument_spec</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">instrument_spec</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">product_code</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span></span></span><a class="headerlink" href="#cubixsspy.data._filter_product_from_instrument_spec" title="Link to this definition">#</a></dt>
+<dd><p>Get the specific product definition from the full instrument specification.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>instrument_spec</strong> (<em>dict</em>) – full instrument specification</p></li>
+<li><p><strong>product_code</strong> (<em>str</em>) – a valid product code</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>the product definition for this code</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cubixsspy.data.load_template_header">
+<span class="sig-prename descclassname"><span class="pre">cubixsspy.data.</span></span><span class="sig-name descname"><span class="pre">load_template_header</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">product_code</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">omniheader_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">astropy.io.fits.Header</span></span></span><a class="headerlink" href="#cubixsspy.data.load_template_header" title="Link to this definition">#</a></dt>
+<dd><p>Get a template header for a specific product code.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>product_code</strong> (<em>str</em>) – valid product code</p></li>
+<li><p><strong>omniheader_path</strong> (<em>str</em><em> | </em><em>None</em>) – the path to the omniheader, if None then defaults to standard location</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>a header to use for this product code</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Header</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cubixsspy.data.add_wcs_to_header">
+<span class="sig-prename descclassname"><span class="pre">cubixsspy.data.</span></span><span class="sig-name descname"><span class="pre">add_wcs_to_header</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">header</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">astropy.io.fits.Header</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wcs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">astropy.wcs.WCS</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">section</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'World</span> <span class="pre">Coordinate</span> <span class="pre">System'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">astropy.io.fits.Header</span></span></span><a class="headerlink" href="#cubixsspy.data.add_wcs_to_header" title="Link to this definition">#</a></dt>
+<dd><p>Update the header with the world coordinate system.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>header</strong> (<em>Header</em>) – a FITS header</p></li>
+<li><p><strong>wcs</strong> (<em>WCS</em>) – a world coordinate system</p></li>
+<li><p><strong>section</strong> (<em>str</em>) – section to play the world coordinate system info in</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>the update header</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Header</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cubixsspy.data.write_ndcube_to_fits">
+<span class="sig-prename descclassname"><span class="pre">cubixsspy.data.</span></span><span class="sig-name descname"><span class="pre">write_ndcube_to_fits</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cube</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndcube.NDCube</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filename</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">overwrite</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#cubixsspy.data.write_ndcube_to_fits" title="Link to this definition">#</a></dt>
+<dd><p>Write an NDCube as a FITS file.</p>
 </dd></dl>
 
 </section>
@@ -494,6 +631,7 @@
   </div>
   <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#attributes">Attributes</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#classes">Classes</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#functions">Functions</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-contents">Module Contents</a><ul class="visible nav section-nav flex-column">
@@ -503,9 +641,16 @@
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#cubixsspy.data.Instrument.SPS"><code class="docutils literal notranslate"><span class="pre">Instrument.SPS</span></code></a></li>
 </ul>
 </li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cubixsspy.data._get_header_csv_path"><code class="docutils literal notranslate"><span class="pre">_get_header_csv_path()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cubixsspy.data._append_wcs"><code class="docutils literal notranslate"><span class="pre">_append_wcs()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cubixsspy.data.construct_header"><code class="docutils literal notranslate"><span class="pre">construct_header()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cubixsspy.data._ROOT"><code class="docutils literal notranslate"><span class="pre">_ROOT</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cubixsspy.data.determine_instrument"><code class="docutils literal notranslate"><span class="pre">determine_instrument()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cubixsspy.data.determine_level"><code class="docutils literal notranslate"><span class="pre">determine_level()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cubixsspy.data.load_omniheader"><code class="docutils literal notranslate"><span class="pre">load_omniheader()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cubixsspy.data.load_instrument_spec"><code class="docutils literal notranslate"><span class="pre">load_instrument_spec()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cubixsspy.data._determine_omits_and_overrides"><code class="docutils literal notranslate"><span class="pre">_determine_omits_and_overrides()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cubixsspy.data._filter_product_from_instrument_spec"><code class="docutils literal notranslate"><span class="pre">_filter_product_from_instrument_spec()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cubixsspy.data.load_template_header"><code class="docutils literal notranslate"><span class="pre">load_template_header()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cubixsspy.data.add_wcs_to_header"><code class="docutils literal notranslate"><span class="pre">add_wcs_to_header()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cubixsspy.data.write_ndcube_to_fits"><code class="docutils literal notranslate"><span class="pre">write_ndcube_to_fits()</span></code></a></li>
 </ul>
 </li>
 </ul>

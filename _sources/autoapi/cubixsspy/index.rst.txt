@@ -20,6 +20,7 @@ Submodules
    /autoapi/cubixsspy/exceptions/index
    /autoapi/cubixsspy/moxsi/index
    /autoapi/cubixsspy/sass/index
+   /autoapi/cubixsspy/sps/index
    /autoapi/cubixsspy/tests/index
 
 
