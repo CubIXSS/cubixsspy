@@ -83,7 +83,7 @@ exclude=[
 show-fixes = true
 
 lint.select = ["ALL"]
-lint.ignore = ['FBT', 'D100', 'D104', 'TRY003', 'EM101', 'EM102']
+lint.ignore = ['PERF403', 'FBT', 'D100', 'D104', 'TRY003', 'EM101', 'EM102']
 
 [tool.ruff.lint.per-file-ignores]
 # Part of configuration, not a package.
