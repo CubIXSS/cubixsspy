@@ -54,7 +54,8 @@ docs = [
 ]
 dev = [
     'pre-commit',
-    'cubixsspy[test, docs]'
+    'cubixsspy[test, docs]',
+    'solarnet_metadata',
 ]
 
 [project.urls]
