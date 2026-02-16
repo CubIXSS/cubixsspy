@@ -1,16 +1,13 @@
 """Utilities for data handling."""
-import os
-import csv
-from collections import OrderedDict
+import typing as t
 from enum import StrEnum, auto
 from pathlib import Path
-import typing as t
-import yaml
 
+import numpy as np
+import pandas as pd
+import yaml
 from astropy.io import fits
 from astropy.wcs import WCS
-import pandas as pd
-import numpy as np
 from ndcube import NDCube
 
 
@@ -21,9 +18,21 @@ class Instrument(StrEnum):
     SASS = auto()
     SPS = auto()
 
-_ROOT = os.path.abspath(os.path.dirname(__file__))
+_ROOT = Path(__file__).parent.resolve()
 
 def determine_instrument(product_code: str) -> Instrument:
+    """Determine the instrument from a product code.
+
+    Parameters
+    ----------
+    product_code: str
+        valid product code
+
+    Returns
+    -------
+    Instrument
+        the enumerated instrument associated with this product code
+    """
     match product_code[0]:
         case "M":
             return Instrument.MOXSI
@@ -35,25 +44,52 @@ def determine_instrument(product_code: str) -> Instrument:
             raise RuntimeError(f"Product code '{product_code}' does not correspond to a known instrument type.")
 
 def determine_level(product_code: str) -> str:
+    """Determine level of product from code.
+
+    Parameters
+    ----------
+    product_code : str
+        valid product code
+
+    Returns
+    -------
+    str
+        the level of the product
+    """
     return product_code[1]
 
-def load_omniheader(path: str | None = None) -> pd.DataFrame:
+def load_omniheader(path: str | Path | None = None) -> pd.DataFrame:
     """Load full metadata specifications."""
     if path is None:
-        path = os.path.join(_ROOT, "omniheader.csv")
+        path = Path(_ROOT) / "omniheader.csv"
     return pd.read_csv(path, na_filter=False)
 
 def load_instrument_spec(product_code: str) -> dict[str, t.Any]:
     """Load data product metadata specifications."""
     instrument = determine_instrument(product_code)
-    path = os.path.join(_ROOT, instrument.lower(), "data", "header_spec.yaml")
-    with open(path) as f:
+    path = Path(_ROOT) / instrument.lower() / "data" / "header_spec.yaml"
+    with Path.open(path) as f:
         return yaml.safe_load(f)
 
-def _determine_omits_and_overrides(
+def _determine_omits_and_overrides( # noqa: PLR0912, C901
     instrument_spec: dict,
     product_def: dict,
 ) -> tuple[list[str], dict[str, str]]:
+    """Determine the specific product omits and overrides.
+
+    Parameters
+    ----------
+    instrument_spec : dict
+        the full instrument specification
+    product_def : dict
+        the detailed product definition
+
+    Returns
+    -------
+    tuple[list[str], dict[str, str]]
+        the first element is a list of keywords to omit,
+        the second element is a mapping of keywords to new values to override
+    """
     this_kinds = product_def["kinds"]
     omits, overrides = [], {}
     for section in instrument_spec["Base"]:
@@ -84,7 +120,21 @@ def _determine_omits_and_overrides(
 
     return omits, overrides
 
-def _filter_product_from_instrument_spec(instrument_spec, product_code):
+def _filter_product_from_instrument_spec(instrument_spec: dict, product_code: str) -> dict:
+    """Get the specific product definition from the full instrument specification.
+
+    Parameters
+    ----------
+    instrument_spec : dict
+        full instrument specification
+    product_code : str
+        a valid product code
+
+    Returns
+    -------
+    dict
+        the product definition for this code
+    """
     if product_code not in instrument_spec["Products"]:
         raise RuntimeError(f"Product code {product_code} not found in instrument specification.")
     return instrument_spec["Products"][product_code]
@@ -93,6 +143,20 @@ def load_template_header(
     product_code: str,
     omniheader_path: str | None = None,
 ) -> fits.Header:
+    """Get a template header for a specific product code.
+
+    Parameters
+    ----------
+    product_code : str
+        valid product code
+    omniheader_path : str | None
+        the path to the omniheader, if None then defaults to standard location
+
+    Returns
+    -------
+    Header
+        a header to use for this product code
+    """
     hdr = fits.Header()
 
     omniheader = load_omniheader(omniheader_path)
@@ -114,10 +178,29 @@ def load_template_header(
             )
             for i in np.where(omniheader["SECTION"] == section_id)[0][1:]:
                 e = omniheader.iloc[i]
-                hdr.append((e["KEYWORD"], e["VALUE"], e["COMMENT"]), end=True)
+                if e["KEYWORD"] in overrides:
+                    hdr.append(e["KEYWORD"], e["VALUE"], overrides[e["KEYWORD"]], end=True)
+                else:
+                    hdr.append((e["KEYWORD"], e["VALUE"], e["COMMENT"]), end=True)
     return hdr
 
-def add_wcs_to_header(header: fits.Header, wcs: WCS, section: str = "World Coordinate System"):
+def add_wcs_to_header(header: fits.Header, wcs: WCS, section: str = "World Coordinate System") -> fits.Header:
+    """Update the header with the world coordinate system.
+
+    Parameters
+    ----------
+    header : Header
+        a FITS header
+    wcs : WCS
+        a world coordinate system
+    section : str
+        section to play the world coordinate system info in
+
+    Returns
+    -------
+    Header
+        the update header
+    """
     section_cards = header["COMMENT"]
 
     # find the section we want to add in
@@ -141,7 +224,7 @@ def write_ndcube_to_fits(cube: NDCube,
     if not filename.endswith(".fits"):
         msg = (
             "Filename must have a valid file extension `.fits`"
-            f"Found: {os.path.splitext(filename)[1]}"
+            f"Found: {Path(filename).suffix[1]}"
         )
         raise ValueError(msg)
     hdul = fits.HDUList([fits.PrimaryHDU(data=cube.data, header=add_wcs_to_header(cube.meta, cube.wcs))])

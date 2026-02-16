@@ -1,7 +1,6 @@
-from astropy.io import fits
 from astropy.wcs import WCS
 
-from cubixsspy.data import load_template_header, add_wcs_to_header
+from cubixsspy.data import add_wcs_to_header, load_template_header
 
 
 def test_adding_wcs_to_header():
@@ -17,5 +16,3 @@ def test_adding_wcs_to_header():
     assert "CDELT2" in new_header
     assert new_header["CDELT2"] == 0.2
     assert "World Coordinate System" in new_header["COMMENT"][1]
-
-

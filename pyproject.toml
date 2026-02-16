@@ -83,7 +83,7 @@ exclude=[
 show-fixes = true
 
 lint.select = ["ALL"]
-lint.ignore = ['D100', 'D104', 'TRY003', 'EM101', 'EM102']
+lint.ignore = ['FBT', 'D100', 'D104', 'TRY003', 'EM101', 'EM102']
 
 [tool.ruff.lint.per-file-ignores]
 # Part of configuration, not a package.
@@ -95,7 +95,15 @@ lint.ignore = ['D100', 'D104', 'TRY003', 'EM101', 'EM102']
 "docs/conf.py" = ["E402"]
 
 "__init__.py" = ["E402", "F401", "F403"]
-"test_*.py" = ["B011", "D", "E402", "PGH001", "S101", "ANN201", "ANN001"]
+"test_*.py" = [
+    "B011",
+    "D",
+    "E402",
+    "PGH001",
+    "S101",
+    "ANN201",
+    "ANN001",
+    "PLR2004"]
 "**/{tests,docs,tools}/*" = ["E402"]
 
 
