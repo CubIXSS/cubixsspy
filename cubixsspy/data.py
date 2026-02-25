@@ -179,7 +179,7 @@ def load_template_header(
             for i in np.where(omniheader["SECTION"] == section_id)[0][1:]:
                 e = omniheader.iloc[i]
                 if e["KEYWORD"] in overrides:
-                    hdr.append(e["KEYWORD"], e["VALUE"], overrides[e["KEYWORD"]], end=True)
+                    hdr.append((e["KEYWORD"], overrides[e["KEYWORD"]], e["COMMENT"]), end=True)
                 else:
                     hdr.append((e["KEYWORD"], e["VALUE"], e["COMMENT"]), end=True)
     return hdr
