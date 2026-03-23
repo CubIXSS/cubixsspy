@@ -1,0 +1,22 @@
+Base:
+    Essential Information:
+      overrides:
+        INSTRMNT: "SPS"
+    Spacecraft Housekeeping:
+    Attitude-ephemeris:
+    Sun Position Sensor (SPS):
+
+Kinds:
+    L0:
+      overrides:
+        LEVEL: "0"
+
+Products:
+    VQD1:
+        kinds: [L0]
+        overrides:
+          PRODCODE: "VQD1"
+    VQD2:
+        kinds: [L0]
+        overrides:
+          PRODCODE: "VQD2"
