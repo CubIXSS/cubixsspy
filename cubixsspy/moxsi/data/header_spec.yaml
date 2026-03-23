@@ -1,0 +1,109 @@
+Base:
+    Essential Information:
+      overrides:
+        INSTRMNT: "MOXSI"
+    World Coordinate System:
+    Spacecraft Housekeeping:
+    Attitude-ephemeris:
+    Sun Position Sensor (SPS):
+    Multi-Order X-ray Spectral Imager (MOXSI):
+
+Kinds:
+    L0:
+      overrides:
+        LEVEL: "0"
+
+    L1:
+      overrides:
+        LEVEL: "1"
+
+    L2:
+      overrides:
+        LEVEL: "2"
+
+    L3:
+      overrides:
+        LEVEL: "3"
+
+    thin:
+
+    medium:
+
+    thick:
+
+    al:
+
+    pinhole:
+
+    slot:
+
+    dem:
+
+
+Products:
+    M0IM:
+        kinds: [L0]
+        overrides:
+          PRODCODE: "M0IM"
+    M0FF:
+        kinds: [L0]
+        overrides:
+          PRODCODE: "M0IM"
+    M5IF: #TBD
+    M1F1:
+        kinds: [L1, thin]
+        overrides:
+          PRODCODE: "M1F1"
+    M1F2:
+        kinds: [L1, medium]
+        overrides:
+          PRODCODE: "M1F2"
+    M1F3:
+        kinds: [L1, thick]
+        overrides:
+          PRODCODE: "M1F3"
+    M1F4:
+        kinds: [L1, al]
+        overrides:
+          PRODCODE: "M1F4"
+    M1D1:
+        kinds: [L1, pinhole]
+        overrides:
+          PRODCODE: "M1D1"
+    M1D2:
+        kinds: [L1, slot]
+        overrides:
+          PRODCODE: "M1D2"
+    M2F1:
+        kinds: [L2, thin]
+        overrides:
+          PRODCODE: "M2F1"
+    M2F2:
+        kinds: [L2, med]
+        overrides:
+          PRODCODE: "M2F2"
+    M2F3:
+        kinds: [L2, thick]
+        overrides:
+          PRODCODE: "M2F3"
+    M2F4:
+        kinds: [L2, al]
+        overrides:
+          PRODCODE: "M2F4"
+    M2D1:
+        kinds: [L2, pinhole]
+        overrides:
+          PRODCODE: "M2D1"
+    M2D2:
+        kinds: [L2, slot]
+        overrides:
+          PRODCODE: "M2D2"
+    M3I1:
+        kinds: [L3, dem]
+        overrides:
+          PRODCODE: "M3I1"
+    M3I2:
+        kinds: [L3, dem]
+        overrides:
+          PRODCODE: "M3I2"
+
