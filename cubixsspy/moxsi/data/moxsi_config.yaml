@@ -1,0 +1,43 @@
+# these pinholes have NAXIS1=200 and NAXIS2=300 on purpose for now
+
+thin:
+  llx: 50       # lower left X
+  lly: 700      # lower left Y
+  urx: 250      # upper right X
+  ury: 1000     # upper right Y
+  L1PC: "M1F1"  # level one product code
+
+med:
+  llx: 300
+  lly: 700
+  urx: 500
+  ury: 1000
+  L1PC: "M1F2"
+
+thick:
+  llx: 550
+  lly: 700
+  urx: 750
+  ury: 1000
+  L1PC: "M1F3"
+
+al:
+  llx: 800
+  lly: 700
+  urx: 1000
+  ury: 1000
+  L1PC: "M1F4"
+
+pinhole:
+  llx: 50
+  lly: 400
+  urx: 1000
+  ury: 600
+  L1PC: "M1D1"
+
+slot:
+  llx: 50
+  lly: 50
+  urx: 1000
+  ury: 300
+  L1PC: "M1D2"
