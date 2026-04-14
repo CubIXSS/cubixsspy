@@ -1,0 +1,168 @@
+import ccsdspy
+from ccsdspy import PacketArray, PacketField
+
+sass_packet_definition = ccsdspy.FixedLength([
+    PacketField(name="TIME_SEC", data_type="uint", bit_length=32, byte_order="little"),
+    PacketField(name="TIME_SUBSEC",   data_type="uint", bit_length=16, byte_order="little"),
+    PacketField(name="SECHDR_SPARE",   data_type="uint", bit_length=32,byte_order="little"),
+    PacketField(name="DEVICE_ID",   data_type="uint", bit_length=8,byte_order="little"),
+    PacketField(name="SASS_SCI_SPARE1",  data_type="uint",  bit_length=8,byte_order="little"),
+    PacketField(name="SASS_SCI_SPARE2", data_type="uint", bit_length=16,byte_order="little"),
+    PacketField(name="X123_Cmp_Info", data_type="uint", bit_length=16,byte_order="little"),
+    PacketField(name="X123_Group_Num", data_type="uint", bit_length=32,byte_order="little"),
+    PacketField(name="X123_Group_Len", data_type="uint", bit_length=16,byte_order="little"),
+    PacketField(name="X123_Group_Count", data_type="uint", bit_length=16,byte_order="little"),
+    PacketArray(
+        name="X123_DATA",
+        data_type="uint",
+        bit_length=8,
+        array_shape=(234,),
+        array_order="C",
+        byte_order="little",
+    ),
+])
+
+class ReassembleSpectrum:
+    def __init__(self):
+        self._buffers = {}
+        self._results = []
+
+    def call(self, packets):
+        for packet in packets:
+            try:
+                group_id = packet["X123_Group_Num"]
+                total_chunks = packet["X123_Group_Len"]
+                chunk_index = packet["X123_Group_Count"] - 1
+                cmp_flag = packet["X123_Cmp_Info"]
+                chunk_data = packet["X123_DATA"]
+
+            except Exception:
+                self._results.append([])
+
+            if group_id not in self._buffers:
+                self._buffers[group_id] = {
+                    "chunks": [None] * total_chunks,
+                    "received_count": 0,
+                    "cmp_flag": cmp_flag,  # Store flag from first packet
+                }
+
+            entry = self._buffers[group_id]
+
+            if 0 <= chunk_index < total_chunks:
+                if entry["chunks"][chunk_index] is None:
+                    entry["chunks"][chunk_index] = chunk_data
+                    entry["received_count"] += 1
+                    # Update flag just in case (usually consistent across packets)
+                    entry["cmp_flag"] = cmp_flag
+            else:
+                # Logger.error(f"Index {chunk_index} out of bounds for total {total_chunks}")
+                raise RuntimeError("TODO")
+
+            if entry["received_count"] >= total_chunks:
+
+                # Flatten chunks into one bytes stream
+                raw_bytes = []
+                for chunk in entry["chunks"]:
+                    if chunk is not None:
+                        raw_bytes.extend(chunk)
+
+                # Retrieve the flag we stored
+                final_flag = entry["cmp_flag"]
+
+                # Clean up memory
+                del self._buffers[group_id]
+
+                # --- STEP 3: DECODE / DECOMPRESS ---
+                spectrum = []
+
+                # CASE A: ALL ZEROS (Special Flag)
+                if final_flag == 0xFFFF:
+                    self._results.append([0] * 1024)
+
+                # CASE B: RAW DATA (Flag is 0)
+                elif final_flag == 0:
+                    limit = len(raw_bytes) - (len(raw_bytes) % 3)
+                    for i in range(0, limit, 3):
+                        b0 = raw_bytes[i]
+                        b1 = raw_bytes[i + 1]
+                        b2 = raw_bytes[i + 2]
+                        val = b0 | (b1 << 8) | (b2 << 16)
+                        spectrum.append(val)
+
+                    # Trim padding (force 1024 bins)
+                    self._results.append(spectrum[:1024])
+
+                # CASE C: COMPRESSED DATA
+                else:
+                    try:
+                        # 1. Parse indices from Flag
+                        start_idx = final_flag & 0xFF
+                        end_idx = (final_flag >> 8) & 0xFF
+                        header_len = end_idx - start_idx + 1
+
+                        # 2. Split Payload into Header Slice and Data Stream
+                        if len(raw_bytes) < header_len:
+                            self._results.append([])
+
+                        header_slice = raw_bytes[0: header_len]
+                        data_stream = raw_bytes[header_len:]
+
+                        # 3. Reconstruct the Full 256-Byte Map
+                        # Initialize full map with zeros
+                        full_map = [0] * 256
+                        # Copy the slice into the correct position
+                        for i in range(header_len):
+                            if (start_idx + i) < 256:
+                                full_map[start_idx + i] = header_slice[i]
+
+                        # 4. Variable Byte Decoding
+                        data_ptr = 0
+                        stream_len = len(data_stream)
+
+                        # Loop through the map (256 bytes * 4 bins = 1024 bins)
+                        for map_byte in full_map:
+                            # Process 4 bins per map byte (2 bits each)
+                            # Order: LSB first (Bits 0-1, then 2-3, 4-5, 6-7)
+                            for i in range(4):
+                                code = (map_byte >> (i * 2)) & 0x03
+
+                                val = 0
+                                if code == 0:
+                                    val = 0  # 0 Bytes
+                                elif code == 1:
+                                    if data_ptr < stream_len:
+                                        val = data_stream[data_ptr]
+                                        data_ptr += 1
+                                elif code == 2:
+                                    if data_ptr + 1 < stream_len:
+                                        val = data_stream[data_ptr] | (data_stream[data_ptr + 1] << 8)
+                                        data_ptr += 2
+                                elif code == 3:
+                                    if data_ptr + 2 < stream_len:
+                                        val = data_stream[data_ptr] | (data_stream[data_ptr + 1] << 8) | (
+                                                    data_stream[data_ptr + 2] << 16)
+                                        data_ptr += 3
+
+                                spectrum.append(val)
+
+                                # Stop exactly at 1024 to ignore any padding
+                                if len(spectrum) >= 1024:
+                                    break
+
+                            if len(spectrum) >= 1024:
+                                break
+
+                        self._results.append(spectrum)
+
+                    except Exception:
+                        # Logger.error(f"Decompression Logic Failed: {e}")
+                        raise RuntimeError("TODO")
+
+if __name__ == "__main__":
+    packets = sass_packet_definition.load("/Users/mhughes/repos/cubixsspy/data/sass_compressed_fake_data_2026_02_12.bin")
+    packets = [{k: v[i] for k, v in packets.items()} for i in range(len(packets["X123_Group_Num"]))]
+
+    converter = ReassembleSpectrum()
+    converter.call(packets)
+
+    spectra = [r for r in converter._results if len(r) != 0]
