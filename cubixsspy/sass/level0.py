@@ -20,6 +20,7 @@ sass_packet_definition = ccsdspy.FixedLength([
         array_order="C",
         byte_order="little",
     ),
+    PacketField(name="Checksum", data_type="uint", bit_length=32,byte_order="little"),
 ])
 
 class ReassembleSpectrum:
