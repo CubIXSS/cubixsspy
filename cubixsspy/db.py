@@ -1,15 +1,14 @@
 """Handles database interactions."""
-from prefect_sqlalchemy.credentials import DatabaseCredentials
+from prefect_sqlalchemy import SqlAlchemyConnector
 from sqlalchemy import TEXT, Column, DateTime, Integer, String
 from sqlalchemy.orm import Session, declarative_base
 
 Base = declarative_base()
 
 
-def get_database_session(credentials: DatabaseCredentials = None) -> Session:
+def get_database_session() -> Session:
     """Create a session to connect to the MariaDB database."""
-    if credentials is None:
-        credentials = DatabaseCredentials.load("cubixsspy-mariadb-creds")
+    credentials = SqlAlchemyConnector.load("cubixsspy-mariadb-creds")
     engine = credentials.get_engine()
     return Session(engine)
 
