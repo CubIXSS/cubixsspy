@@ -36,6 +36,6 @@ def session_fn(session):
     )
     session.add(sass_l0_file)
 
-#db_empty = create_mysql_fixture(Base, session=True)
+#db_empty = create_mysql_fixture(Base, session=True) # noqa: ERA001
 db = create_mysql_fixture(Base, session_fn, session=True)
-#db_out_exists = create_mysql_fixture(Base, session_fn_out_file_already_exists, session=True)
+#db_out_exists = create_mysql_fixture(Base, session_fn_out_file_already_exists, session=True) # noqa: ERA001
