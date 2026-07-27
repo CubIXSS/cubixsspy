@@ -56,7 +56,7 @@ def determine_level(product_code: str) -> str:
     str
         the level of the product
     """
-    return product_code[1]
+    return "0" if product_code[0]=="V" else product_code[1]
 
 def load_omniheader(path: str | Path | None = None) -> pd.DataFrame:
     """Load full metadata specifications."""
