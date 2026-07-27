@@ -27,10 +27,9 @@ def test_load_template_header_failures():
     with pytest.raises(RuntimeError, match="Product code S1XX not found in instrument specification\\."):
         load_template_header("S1XX")
 
-def test_determine_level():
-    assert determine_level("S1S1") == "1"
-    assert determine_level("M0IM") == "0"
-    assert determine_level("VQD1") == "0"
+@pytest.mark.parametrize(("product_code","level"), [("S1S1","1"),("M0IM","0"),("VQD1","0")])
+def test_determine_level(product_code,level):
+    assert determine_level(product_code) == level
 
 def test_adding_wcs_to_header():
     (cdelt1,cdelt2)=(0.1,0.2)
