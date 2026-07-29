@@ -7,7 +7,7 @@ from cubixsspy.data import add_wcs_to_header, determine_level, load_template_hea
 
 #this test essentially looks for typos in the various header_spec.yaml files
 sass_prodcodes = ["S0S1","S0S2","S0S3","S0C1","S1S1","S1S2","S1S3","S1C1","S2HD"]
-#uncomment these lines once the moxsi and sps branches are merged in
+#TODO: uncomment these lines once the moxsi and sps branches are merged in
 """moxsi_prodcodes = ["M0IM","M0FF","M5IF","M1F1","M1F2","M1F3","M1F4","M1D1","M1D2", \
                    "M2F1","M2F2","M2F3","M2F4","M2D1","M2D2","M3I1","M3I2"] """
 """sps_prodcodes = ["VQD1","VQD2"] """
