@@ -38,7 +38,7 @@ def determine_instrument(product_code: str) -> Instrument:
             return Instrument.MOXSI
         case "S":
             return Instrument.SASS
-        case "V":
+        case "P":
             return Instrument.SPS
         case _:
             raise RuntimeError(f"Product code '{product_code}' does not correspond to a known instrument type.")
@@ -56,7 +56,7 @@ def determine_level(product_code: str) -> str:
     str
         the level of the product
     """
-    return "0" if product_code[0]=="V" else product_code[1]
+    return product_code[1]
 
 def load_omniheader(path: str | Path | None = None) -> pd.DataFrame:
     """Load full metadata specifications."""
