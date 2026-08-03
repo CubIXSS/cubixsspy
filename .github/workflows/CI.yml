@@ -34,9 +34,7 @@ jobs:
     - name: List files
       run: ls -la
     - name: Test with pytest
-      run: |
-        pip install .
-        coverage run --branch --source=cubixsspy/ -m pytest tests
+      run: coverage run --branch --source=cubixsspy/ -m pytest tests
     - name: Upload coverage reports to Codecov
       uses: codecov/codecov-action@v4.0.1
       with:
