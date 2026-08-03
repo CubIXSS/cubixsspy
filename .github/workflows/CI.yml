@@ -31,8 +31,12 @@ jobs:
       run: |
         python -m pip install --upgrade pip
         pip install .[test]
-    - name: List files
-      run: ls -la
+    - name: Debug repository structure
+      run: |
+        echo "Checking root-level files:"
+        ls -la
+        echo "Checking files in cubixsspy directory:"
+        ls -laR cubixsspy/
     - name: Test with pytest
       run: coverage run --branch --source=cubixsspy/ -m pytest tests
     - name: Upload coverage reports to Codecov
