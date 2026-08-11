@@ -18,7 +18,7 @@ dependencies = [
     "pandas",
     "pytest==9.0.2",
 ]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 authors = [
     {name = "J. Marcus Hughes", email = "marcus.hughes@swri.org"},
     {name = "Derek Lamb", email = "derek.lamb@swri.org"},
@@ -75,7 +75,6 @@ omit = [
 ]
 
 [tool.ruff]
-target-version = "py310"
 line-length = 120
 exclude=[
     ".git,",
