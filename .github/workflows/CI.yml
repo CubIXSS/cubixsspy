@@ -44,6 +44,9 @@ jobs:
         ls -la
         echo "Checking files in cubixsspy directory:"
         ls -laR cubixsspy/
+    - name: Lint with ruff
+      run: |
+        ruff check .
     - name: Test with pytest
       run: coverage run --branch --source=cubixsspy/ -m pytest #tests
     - name: Upload coverage reports to Codecov

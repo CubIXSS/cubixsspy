@@ -5,10 +5,6 @@ from pytest_mock_resources import create_mysql_fixture
 from cubixsspy.db import Base, File
 
 
-
-"""
-"""
-
 def session_fn(session):
     sass_l0_file = File(
         file_id = 1,
