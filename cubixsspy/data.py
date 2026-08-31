@@ -38,7 +38,7 @@ def determine_instrument(product_code: str) -> Instrument:
             return Instrument.MOXSI
         case "S":
             return Instrument.SASS
-        case "V":
+        case "P":
             return Instrument.SPS
         case _:
             raise RuntimeError(f"Product code '{product_code}' does not correspond to a known instrument type.")

@@ -7,9 +7,7 @@ requires = ["setuptools",
 name = "cubixsspy"
 version = "0.0.1"
 dependencies = [
-    "prefect",
-    "prefect-sqlalchemy",
-    "sqlalchemy",
+    "prefect[sqlalchemy]",
     "pymysql",
     "ccsdspy",
     "numpy",
@@ -20,7 +18,7 @@ dependencies = [
     "pandas",
     "pytest==9.0.2",
 ]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 authors = [
     {name = "J. Marcus Hughes", email = "marcus.hughes@swri.org"},
     {name = "Derek Lamb", email = "derek.lamb@swri.org"},
@@ -70,8 +68,13 @@ packages = ["cubixsspy"]
 [tool.codespell]
 skip = "*.fts,*.fits,venv,*.pro,*.asdf,*.ipynb"
 
+[tool.coverage.run]
+omit = [
+    "tests/*",
+    "**/test_*.py"
+]
+
 [tool.ruff]
-target-version = "py310"
 line-length = 120
 exclude=[
     ".git,",
@@ -83,7 +86,7 @@ exclude=[
 show-fixes = true
 
 lint.select = ["ALL"]
-lint.ignore = ['PERF403', 'FBT', 'D100', 'D104', 'TRY003', 'EM101', 'EM102']
+lint.ignore = ['PERF403', 'FBT', 'D100', 'D104', 'TRY003', 'EM101', 'EM102', 'CPY001']
 
 [tool.ruff.lint.per-file-ignores]
 # Part of configuration, not a package.
