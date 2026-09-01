@@ -4,16 +4,52 @@ cubixsspy.tests.test_data
 .. py:module:: cubixsspy.tests.test_data
 
 
+Attributes
+----------
+
+.. autoapisummary::
+
+   cubixsspy.tests.test_data.sass_prodcodes
+   cubixsspy.tests.test_data.params
+
+
 Functions
 ---------
 
 .. autoapisummary::
 
+   cubixsspy.tests.test_data.test_load_template_header
+   cubixsspy.tests.test_data.test_load_template_header_failures
+   cubixsspy.tests.test_data.test_determine_level
    cubixsspy.tests.test_data.test_adding_wcs_to_header
+   cubixsspy.tests.test_data.test_write_data
 
 
 Module Contents
 ---------------
 
+.. py:data:: sass_prodcodes
+   :value: ['S0S1', 'S0S2', 'S0S3', 'S0C1', 'S1S1', 'S1S2', 'S1S3', 'S1C1', 'S2HD']
+
+
+   moxsi_prodcodes = ["M0IM","M0FF","M5IF","M1F1","M1F2","M1F3","M1F4","M1D1","M1D2",                    "M2F1","M2F2","M2F3","M2F4","M2D1","M2D2","M3I1","M3I2"]
+
+.. py:data:: params
+
+   
+
+
+
+   + [(p, "MOXSI") for p in moxsi_prodcodes]
+   + [(p, "SPS") for p in sps_prodcodes]
+
+.. py:function:: test_load_template_header(product_code, instrument)
+
+.. py:function:: test_load_template_header_failures()
+
+.. py:function:: test_determine_level(product_code, level)
+
 .. py:function:: test_adding_wcs_to_header()
+
+.. py:function:: test_write_data(tmp_path)
 

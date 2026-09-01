@@ -40,7 +40,7 @@ Module Contents
 
 .. py:data:: Base
 
-.. py:function:: get_database_session(credentials: prefect_sqlalchemy.credentials.DatabaseCredentials = None) -> sqlalchemy.orm.Session
+.. py:function:: get_database_session() -> sqlalchemy.orm.Session
 
    Create a session to connect to the MariaDB database.
 

@@ -1,0 +1,29 @@
+cubixsspy.tests.test_db
+=======================
+
+.. py:module:: cubixsspy.tests.test_db
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   cubixsspy.tests.test_db.db
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   cubixsspy.tests.test_db.session_fn
+
+
+Module Contents
+---------------
+
+.. py:function:: session_fn(session)
+
+.. py:data:: db
+

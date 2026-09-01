@@ -11,5 +11,6 @@ Submodules
    :maxdepth: 1
 
    /autoapi/cubixsspy/tests/test_data/index
+   /autoapi/cubixsspy/tests/test_db/index
 
 
