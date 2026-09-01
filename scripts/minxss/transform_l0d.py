@@ -114,7 +114,7 @@ def fixup_header(dataset: np.record = None, header: fits.Header = None)->fits.He
             header.set("TELESCOP", "DAXSS")
             #the "[:-1]" removes the illegal-for-FITS "Z" at the end of the timestamp
             header.set("DATE-OBS",header["DATE-OBS"][:-1],"")
-            try: # TODO(DAL): #026
+            try:
                 header.set("SPS_X", dataset["SCI_SPS_X"][i].item()/10000*3, sps_deg_string, after="SPS_YHK")
                 header.set("SPS_Y", dataset["SCI_SPS_Y"][i].item()/10000*3, sps_deg_string, after="SPS_X")
             except ValueError:
@@ -244,13 +244,13 @@ sav_to_fits = {
 m3sav_to_fits = {
     "FLIGHT_MODEL": ("TELESCOP", "MinXSS Flight Model","int"),
     "TIME_ISO": ("DATE-OBS", "Placeholder"),
-    "TIME_HUMAN": ("TIMEHUMN","Same as DATE-OBS, T removed"),
-    "TIME_JD": ("TIME_JD","Julian date"),
+    "TIME_HUMAN": ("TIMEHUMN", "Same as DATE-OBS, T removed"),
+    "TIME_JD": ("TIME_JD", "Julian date"),
     "TIME_GPS": ("TIME_GPS", "GPS Time of Observation"),
     "TIME_YD": ("TIME_YD", "Time year-day"),
 
     "COMMENT": ("COMMENT", "SPACECRAFT HOUSEKEEPING"),
-    "TIME": ("HKTIME","[s] Uncorrected GPS time of HK packet creation"),
+    "TIME": ("HKTIME", "[s] Uncorrected GPS time of HK packet creation"),
     "SPACECRAFT_MODE": ("SCMODE", "Spacecraft Mode","int"),
     "APID": ("APID", "11-bit Application Process Identifier","int"),
     "ADCS_MODE": ("ADCSMODE", "ADCS_MODE","int"),
@@ -292,19 +292,19 @@ m3sav_to_fits = {
     "FSW_MAJOR_MINOR": ("FSWVERMM", "Flight Software Major and Minor Version Numbers","int"),
     "FSW_PATCH_VERSION": ("FSWVERP", "Flight Software Patch Version Number","int"),
     "SEQ_FLAG": ("SEQ_FLAG", "Sequence flag"),
-    "SEQ_COUNT": ("SEQCOUNT","14-bit Source Sequence Counter","int"),
-    "DATA_LENGTH": ("DATALEN","Packet Data Length","int"),
+    "SEQ_COUNT": ("SEQCOUNT", "14-bit Source Sequence Counter","int"),
+    "DATA_LENGTH": ("DATALEN", "Packet Data Length","int"),
     "LOCKOUT_TIMEOUTCOUNTER": ("LOCKOUT", "[s] Lockout Timeout Countdown","int"),
-    "INSTRUMENT_HEATERSETPOINT": ("INST_HSP","Instrument Heater Setpoint, -128=OFF","int"), # TODO(DAL): was "[degC]", "255=OFF"
-    "TIME_OFFSET": ("T_OFFSET","[ms] Time Offset during last RTC sync","int"),
-    "CHECKBYTES": ("CHCKBYTE","Housekeeping Packet Checkbytes","int"),
-    "CHECKBYTES_CALCULATED": ("CHCKCALC","Checkbytes Calculated","int"),
-    "CHECKBYTES_VALID": ("CHCKVALD","Checkbytes Valid","int"),
+    "INSTRUMENT_HEATERSETPOINT": None, # it is always -128=OFF, so just skip
+    "TIME_OFFSET": ("T_OFFSET", "[ms] Time Offset during last RTC sync","int"),
+    "CHECKBYTES": ("CHCKBYTE", "Housekeeping Packet Checkbytes","int"),
+    "CHECKBYTES_CALCULATED": ("CHCKCALC", "Checkbytes Calculated","int"),
+    "CHECKBYTES_VALID": ("CHCKVALD", "Checkbytes Valid","int"),
     "SYNCWORD": None,#this is a level 0c data product, and not consistent for DAXSS
 
 
     "COMMENTa": ("COMMENT", "ATTITUDE-EPHEMERIS"),
-    "ECLIPSE": ("ECLIPSE","Spacecraft in eclipse","int"),
+    "ECLIPSE": ("ECLIPSE", "Spacecraft in eclipse","int"),
     "LONGITUDE": ("OBS_LON", "[deg] Observatory Longitude"),
     "LATITUDE":  ("OBS_LAT", "[deg] Observatory Latitude"),
     "ALTITUDE":  ("OBS_ALT", "[km] Observatory Altitude"),
@@ -319,9 +319,9 @@ m3sav_to_fits = {
 
     "COMMENTb": ("COMMENT", "SUN POSITION SENSOR (SPS)"),
     "SPS_BOARD_TEMP": ("SPS_TEMP", "[degC] Temperature measured on SPS power board"),
-    "SCI_SPS_SUM": ("SPS_SUM", "[fC/s] Sum of the four fine sun sensor diodes"), # TODO(DAL): #026
-    "SCI_SPS_X": ("SPS_XHK", "Measured relative sun position (dimensionless)","int"), # TODO(DAL): #026
-    "SCI_SPS_Y": ("SPS_YHK", "Measured relative sun position (dimensionless)","int"), # TODO(DAL): #026
+    "SCI_SPS_SUM": ("SPS_SUM", "[fC/s] Sum of the four fine sun sensor diodes"),
+    "SCI_SPS_X": ("SPS_XHK", "Measured relative sun position (dimensionless)","int"),
+    "SCI_SPS_Y": ("SPS_YHK", "Measured relative sun position (dimensionless)","int"),
     "SPS_X_DEG": ("SPS_X", "Placeholder"),
     "SPS_Y_DEG": ("SPS_Y", "Placeholder"),
 #    "SPS_DATA": (), replace with below
