@@ -67,7 +67,7 @@ def add_wcs_to_header(header: fits.Header = None)->fits.Header:
             header.append(("CRVAL1E",-0.0094, "Reference value"), end=True)
             header.append(("CDELT1E", 0.01997), end=True)
         case _:
-            print("Did not find valid MinXSS flight model!")
+            raise ValueError("Expected MinXSS flight model = 1, 2, or 3, got " + str(header["TELESCOP"]))
 
     header.append(("CRPIX1E", 1, "Reference pixel"), end=True)
     return header
@@ -126,7 +126,7 @@ def fixup_header(dataset: np.record = None, header: fits.Header = None)->fits.He
             header.set("SPS_DAT4", int(dataset["SPS_DATA"][i][3].item()), f"{sps_dat_string} 4", after="SPS_DAT3")
 
         case _:
-            print("Invalid MinXSS Flight Model in fixup_header, got " + str(header["TELESCOP"]))
+            raise ValueError("Expected MinXSS flight model = 1, 2, or 3, got " + str(header["TELESCOP"]))
 
     #find any keys that are in units of "[degC]" (not FITS compliant) and convert them to Kelvin
     for card in header.cards:
@@ -397,7 +397,7 @@ if __name__ == "__main__":
             mission="DAXSS"
             conversion_dict = m3sav_to_fits
         case _:
-            mission="UNKNOWN"
+            raise ValueError("Expected MinXSS flight model = 1, 2, or 3, got " + str(dataset["FLIGHT_MODEL"][0]))
 
     for i in tqdm(range(min(num_records, N))):
 
@@ -406,6 +406,8 @@ if __name__ == "__main__":
                 dt = parse_datetime_str(dataset["TIME"][i]["iso"][0])
             case 3:
                 dt = parse_datetime_str(dataset["TIME_ISO"][i])
+            case _:
+                raise ValueError("Expected MinXSS flight model = 1, 2, or 3, got " + str(dataset["FLIGHT_MODEL"][i]))
 
         out_filename = f'{mission}_L0d_{dt.strftime("%Y%m%dT%H%M%S")}_v1.fits'
         this_out_dir= Path(out_path) / f"{dt.year:04d}/{dt.month:02d}/{dt.day:02d}"
