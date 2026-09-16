@@ -142,7 +142,7 @@ def fixup_header(dataset: np.record = None, header: fits.Header = None)->fits.He
     return header
 
 #CONVERSION DICTIONARY
-# "sav_to_fits" is a dictionary
+# Two dictionaries, one for Minxss 1 and 2, another for Minxss 3 (DAXSS)
 #the keys are the fields of the IDL sav file
 #if a value is None, skip it, otherwise:
 #the values contain a 2- or 3-tuple:
@@ -160,7 +160,7 @@ def fixup_header(dataset: np.record = None, header: fits.Header = None)->fits.He
 TUPLE_SIZE_NOT_INT = 2
 TUPLE_SIZE_WITH_INT = 3
 
-sav_to_fits = {
+minxss12_dict = {
     "FLIGHT_MODEL": ("TELESCOP", "MinXSS Flight Model","int"),
     "DATE": ("DATE-OBS", "Placeholder"),
     "COMMENT": ("COMMENT", "SPACECRAFT HOUSEKEEPING"),
@@ -244,7 +244,7 @@ sav_to_fits = {
     "TIME": None, #this requires some extra work to pull it from the byte string
 }
 
-m3sav_to_fits = {
+minxss3_dict = {
     "FLIGHT_MODEL": ("TELESCOP", "MinXSS Flight Model","int"),
     "TIME_ISO": ("DATE-OBS", "Placeholder"),
     "TIME_HUMAN": ("TIMEHUMN", "Same as DATE-OBS, T removed"),
@@ -392,13 +392,13 @@ if __name__ == "__main__":
     match (int(dataset["FLIGHT_MODEL"][0])):
         case 1:
             mission="MinXSS1"
-            conversion_dict = sav_to_fits
+            conversion_dict = minxss12_dict
         case 2:
             mission="MinXSS2"
-            conversion_dict = sav_to_fits
+            conversion_dict = minxss12_dict
         case 3:
             mission="DAXSS"
-            conversion_dict = m3sav_to_fits
+            conversion_dict = minxss3_dict
         case _:
             raise ValueError("Expected MinXSS flight model = 1, 2, or 3, got " + str(dataset["FLIGHT_MODEL"][0]))
 
