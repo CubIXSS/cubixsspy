@@ -17,7 +17,6 @@ dependencies = [
     "space-packet-parser==6.0.0",
     "pandas",
     "pytest==9.0.2",
-    "specutils==1.19.0",
 ]
 requires-python = ">=3.11"
 authors = [
