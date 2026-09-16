@@ -406,7 +406,7 @@ if __name__ == "__main__":
 
     for i in tqdm(range(min(num_records, N))):
 
-        match (int(dataset["FLIGHT_MODEL"][0])):
+        match (int(dataset["FLIGHT_MODEL"][i])):
             case 1 | 2:
                 dt = parse_datetime_str(dataset["TIME"][i]["iso"][0])
             case 3:
