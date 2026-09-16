@@ -75,7 +75,7 @@ def add_wcs_to_header(header: fits.Header)->fits.Header:
 def fixup_header(dataset: np.record, ind: int, header: fits.Header)->fits.Header:
     """Fix up the MinXSS/DAXSS header with info that can not be directly translated from the input file.
 
-    In particular, this sets the TELESCOP field, mnakes the DATE-OBS FITS-compliant, calculates the
+    In particular, this sets the TELESCOP field, makes the DATE-OBS FITS-compliant, calculates the
     SPS_X and SPS_Y fields from the housekeeping data, writes out the raw SPS data values into SPS_DATn,
     converts temperatures into Kelvin, computes a DSUN_OBS in meters from the DSUN in AU.
 
@@ -86,7 +86,7 @@ def fixup_header(dataset: np.record, ind: int, header: fits.Header)->fits.Header
     ind : int
         the index of the specific observation to use
     header : fits.Header
-        The input FITS header that that is mostly-translated
+        The input FITS header that is mostly-translated
 
     Returns
     -------
