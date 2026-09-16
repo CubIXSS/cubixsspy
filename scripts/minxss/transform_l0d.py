@@ -8,7 +8,7 @@ from scipy.io import readsav
 from tqdm import tqdm
 
 
-def append_section_label(header: fits.Header = None, sectitle: str = "")->fits.Header:
+def append_section_label(header: fits.Header, sectitle: str = "")->fits.Header:
     """Append a section label to a FITS header as a COMMENT card.
 
     Parameters
@@ -29,7 +29,7 @@ def append_section_label(header: fits.Header = None, sectitle: str = "")->fits.H
         )
     return header
 
-def add_wcs_to_header(header: fits.Header = None)->fits.Header:
+def add_wcs_to_header(header: fits.Header)->fits.Header:
     """Add WCS information to the end of the FITS header.
 
     Parameters
@@ -72,7 +72,7 @@ def add_wcs_to_header(header: fits.Header = None)->fits.Header:
     header.append(("CRPIX1E", 1, "Reference pixel"), end=True)
     return header
 
-def fixup_header(dataset: np.record = None, header: fits.Header = None)->fits.Header:
+def fixup_header(dataset: np.record, header: fits.Header)->fits.Header:
     """Fix up the MinXSS/DAXSS header with info that can not be directly translated from the input file.
 
     In particular, this sets the TELESCOP field, mnakes the DATE-OBS FITS-compliant, calculates the
