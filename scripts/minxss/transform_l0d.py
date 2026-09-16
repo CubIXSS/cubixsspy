@@ -72,7 +72,7 @@ def add_wcs_to_header(header: fits.Header)->fits.Header:
     header.append(("CRPIX1E", 1, "Reference pixel"), end=True)
     return header
 
-def fixup_header(dataset: np.record, header: fits.Header)->fits.Header:
+def fixup_header(dataset: np.record, ind: int, header: fits.Header)->fits.Header:
     """Fix up the MinXSS/DAXSS header with info that can not be directly translated from the input file.
 
     In particular, this sets the TELESCOP field, mnakes the DATE-OBS FITS-compliant, calculates the
@@ -83,6 +83,8 @@ def fixup_header(dataset: np.record, header: fits.Header)->fits.Header:
     ----------
     dataset : np.record
         the input dataset (from the IDL .sav file) from which to pull information
+    ind : int
+        the index of the specific observation to use
     header : fits.Header
         The input FITS header that that is mostly-translated
 
@@ -100,33 +102,33 @@ def fixup_header(dataset: np.record, header: fits.Header)->fits.Header:
         case 1 | 2:
             header["TELESCOP"] = "MinXSS-"+str(header["TELESCOP"])
             #the "[:-1]" removes the illegal-for-FITS "Z" at the end of the timestamp
-            header["DATE-OBS"] = dataset["TIME"][i]["ISO"].item().decode("utf-8")[:-1]
+            header["DATE-OBS"] = dataset["TIME"][ind]["ISO"].item().decode("utf-8")[:-1]
             try:
-                header.set("SPS_X", dataset["SPS_X_HK"][i].item()/10000*3, sps_deg_string, after="SPS_YHK")
-                header.set("SPS_Y", dataset["SPS_Y_HK"][i].item()/10000*3, sps_deg_string, after="SPS_X")
+                header.set("SPS_X", dataset["SPS_X_HK"][ind].item()/10000*3, sps_deg_string, after="SPS_YHK")
+                header.set("SPS_Y", dataset["SPS_Y_HK"][ind].item()/10000*3, sps_deg_string, after="SPS_X")
             except ValueError:
                 header.set("SPS_X", "NaN", sps_deg_string, after="SPS_YHK")
                 header.set("SPS_Y", "NaN", sps_deg_string, after="SPS_X")
 
-            header.set("SPS_DAT1", int(dataset["SPS_DATA_SCI"][i][0].item()), f"{sps_dat_string} 1", after="SPS_Y")
-            header.set("SPS_DAT2", int(dataset["SPS_DATA_SCI"][i][1].item()), f"{sps_dat_string} 2", after="SPS_DAT1")
-            header.set("SPS_DAT3", int(dataset["SPS_DATA_SCI"][i][2].item()), f"{sps_dat_string} 3", after="SPS_DAT2")
-            header.set("SPS_DAT4", int(dataset["SPS_DATA_SCI"][i][3].item()), f"{sps_dat_string} 4", after="SPS_DAT3")
+            header.set("SPS_DAT1", int(dataset["SPS_DATA_SCI"][ind][0].item()), f"{sps_dat_string} 1", after="SPS_Y")
+            header.set("SPS_DAT2", int(dataset["SPS_DATA_SCI"][ind][1].item()), f"{sps_dat_string} 2", after="SPS_DAT1")
+            header.set("SPS_DAT3", int(dataset["SPS_DATA_SCI"][ind][2].item()), f"{sps_dat_string} 3", after="SPS_DAT2")
+            header.set("SPS_DAT4", int(dataset["SPS_DATA_SCI"][ind][3].item()), f"{sps_dat_string} 4", after="SPS_DAT3")
 
         case 3:
             header.set("TELESCOP", "DAXSS")
             #the "[:-1]" removes the illegal-for-FITS "Z" at the end of the timestamp
             header.set("DATE-OBS",header["DATE-OBS"][:-1],"")
             try:
-                header.set("SPS_X", dataset["SCI_SPS_X"][i].item()/10000*3, sps_deg_string, after="SPS_YHK")
-                header.set("SPS_Y", dataset["SCI_SPS_Y"][i].item()/10000*3, sps_deg_string, after="SPS_X")
+                header.set("SPS_X", dataset["SCI_SPS_X"][ind].item()/10000*3, sps_deg_string, after="SPS_YHK")
+                header.set("SPS_Y", dataset["SCI_SPS_Y"][ind].item()/10000*3, sps_deg_string, after="SPS_X")
             except ValueError:
                 header.set("SPS_X", "NaN", "[deg] Measured relative sun position", after="SPS_YHK")
                 header.set("SPS_Y", "NaN", "[deg] Measured relative sun position", after="SPS_X")
-            header.set("SPS_DAT1", int(dataset["SPS_DATA"][i][0].item()), f"{sps_dat_string} 1", after="SPS_Y")
-            header.set("SPS_DAT2", int(dataset["SPS_DATA"][i][1].item()), f"{sps_dat_string} 2", after="SPS_DAT1")
-            header.set("SPS_DAT3", int(dataset["SPS_DATA"][i][2].item()), f"{sps_dat_string} 3", after="SPS_DAT2")
-            header.set("SPS_DAT4", int(dataset["SPS_DATA"][i][3].item()), f"{sps_dat_string} 4", after="SPS_DAT3")
+            header.set("SPS_DAT1", int(dataset["SPS_DATA"][ind][0].item()), f"{sps_dat_string} 1", after="SPS_Y")
+            header.set("SPS_DAT2", int(dataset["SPS_DATA"][ind][1].item()), f"{sps_dat_string} 2", after="SPS_DAT1")
+            header.set("SPS_DAT3", int(dataset["SPS_DATA"][ind][2].item()), f"{sps_dat_string} 3", after="SPS_DAT2")
+            header.set("SPS_DAT4", int(dataset["SPS_DATA"][ind][3].item()), f"{sps_dat_string} 4", after="SPS_DAT3")
 
         case _:
             raise ValueError("Expected MinXSS flight model = 1, 2, or 3, got " + str(header["TELESCOP"]))
@@ -449,7 +451,7 @@ if __name__ == "__main__":
 
         minxss_header = add_wcs_to_header(minxss_header)
 
-        minxss_header = fixup_header(dataset, minxss_header)
+        minxss_header = fixup_header(dataset, i, minxss_header)
 
         minxss_header["HISTORY"] = Path(source_path).name
 
