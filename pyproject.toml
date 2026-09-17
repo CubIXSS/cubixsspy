@@ -53,7 +53,8 @@ docs = [
 ]
 dev = [
     'pre-commit',
-    'cubixsspy[test, docs]'
+    'cubixsspy[test, docs]',
+    'solarnet_metadata',
 ]
 
 [project.urls]
@@ -108,7 +109,7 @@ lint.ignore = ['PERF403', 'FBT', 'D100', 'D104', 'TRY003', 'EM101', 'EM102', 'CP
     "ANN001",
     "PLR2004"]
 "**/{tests,docs,tools}/*" = ["E402"]
-
+"scripts/minxss/transform_l0d.py" = ["INP001","T201"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "numpy"
