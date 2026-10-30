@@ -1,4 +1,4 @@
-import datetime
+import datetime as dt
 
 from pytest_mock_resources import create_mysql_fixture
 
@@ -13,7 +13,7 @@ def session_fn(session):
         file_version = "0",
         software_version = "0",
 #        date_created = ,
-        date_obs = datetime(2026, 7, 15, 0, 0, 1),
+        date_obs = dt(2026, 7, 15, 0, 0, 1),
 #        date_beg = ,
 #        date_end = ,
 #        processing_flow = ,
