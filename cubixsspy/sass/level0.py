@@ -62,7 +62,7 @@ class ReassembleSpectrum:
                 cmp_flag = packet["X123_Cmp_Info"]
                 chunk_data = packet["X123_DATA"]
 
-            except Exception:
+            except KeyError:
                 self._results.append([])
 
             if group_id not in self._buffers:
