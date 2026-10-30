@@ -154,19 +154,16 @@ class ReassembleSpectrum:
                                 val = 0
                                 if code == 0:
                                     val = 0  # 0 Bytes
-                                elif code == 1:
-                                    if data_ptr < stream_len:
-                                        val = data_stream[data_ptr]
-                                        data_ptr += 1
-                                elif code == 2:
-                                    if data_ptr + 1 < stream_len:
-                                        val = data_stream[data_ptr] | (data_stream[data_ptr + 1] << 8)
-                                        data_ptr += 2
-                                elif code == 3:
-                                    if data_ptr + 2 < stream_len:
-                                        val = data_stream[data_ptr] | (data_stream[data_ptr + 1] << 8) | (
-                                                    data_stream[data_ptr + 2] << 16)
-                                        data_ptr += 3
+                                elif code == 1 and data_ptr < stream_len: #what if the AND fails?
+                                    val = data_stream[data_ptr]
+                                    data_ptr += 1
+                                elif code == 2 and data_ptr + 1 < stream_len: #noqa: PLR2004
+                                    val = data_stream[data_ptr] | (data_stream[data_ptr + 1] << 8)
+                                    data_ptr += 2
+                                elif code == 3 and data_ptr + 2 < stream_len: #noqa: PLR2004
+                                    val = data_stream[data_ptr] | (data_stream[data_ptr + 1] << 8) | (
+                                        data_stream[data_ptr + 2] << 16)
+                                    data_ptr += 3
 
                                 spectrum.append(val)
 
