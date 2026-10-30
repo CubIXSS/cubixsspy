@@ -179,11 +179,24 @@ class ReassembleSpectrum:
                     except Exception as err:
                         raise DecompressError("Decompression Logic Failed") from err
 
-if __name__ == "__main__":
-    packets = sass_packet_definition.load("/Users/mhughes/repos/cubixsspy/data/sass_compressed_fake_data_2026_02_12.bin") #noqa: E501
+def sass_level0_ingest_tlm(input_file: str) -> list:
+    """Produce a list of SASS spectra from a binary telemetry file.
+
+    Parameters
+    ----------
+    input_file: str
+        Path to file on the local file system, or file-like object
+
+    Returns
+    -------
+    spectra: list
+        A list of 1024-energy-bin spectra.
+    """
+    packets = sass_packet_definition.load(input_file)
+
     packets = [{k: v[i] for k, v in packets.items()} for i in range(len(packets["X123_Group_Num"]))]
 
     converter = ReassembleSpectrum()
     converter.call(packets)
 
-    spectra = [r for r in converter.results if len(r) != 0]
+    return [r for r in converter.results if len(r) != 0]
