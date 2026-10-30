@@ -40,7 +40,7 @@ class ReassembleSpectrum:
 
     def __init__(self) -> None:
         self._buffers = {}
-        self._results = []
+        self.results = []
 
     def call(self, packets: list) -> None: # noqa: C901,PLR0912,PLR0915
         """Given a list of SASS X123 data packets, produce spectra.
@@ -180,10 +180,10 @@ class ReassembleSpectrum:
                         raise DecompressError("Decompression Logic Failed") from err
 
 if __name__ == "__main__":
-    packets = sass_packet_definition.load("/Users/mhughes/repos/cubixsspy/data/sass_compressed_fake_data_2026_02_12.bin")
+    packets = sass_packet_definition.load("/Users/mhughes/repos/cubixsspy/data/sass_compressed_fake_data_2026_02_12.bin") #noqa: E501
     packets = [{k: v[i] for k, v in packets.items()} for i in range(len(packets["X123_Group_Num"]))]
 
     converter = ReassembleSpectrum()
     converter.call(packets)
 
-    spectra = [r for r in converter._results if len(r) != 0]
+    spectra = [r for r in converter.results if len(r) != 0]
