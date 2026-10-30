@@ -23,6 +23,11 @@ sass_packet_definition = ccsdspy.FixedLength([
     PacketField(name="Checksum", data_type="uint", bit_length=32,byte_order="little"),
 ])
 
+ALL_ZEROES_FLAG = 0xFFFF
+X123_NUM_ENERGY_BINS = 1024
+X123_BINS_PER_BYTE = 4
+X123_BYTES_PER_MAP = X123_NUM_ENERGY_BINS / X123_BINS_PER_BYTE
+
 class ChunkError(Exception):
     """Raised when the X123_Group_Count is larger than the X123_Group_Len."""
 
@@ -83,8 +88,8 @@ class ReassembleSpectrum:
                 spectrum = []
 
                 # CASE A: ALL ZEROS (Special Flag)
-                if final_flag == 0xFFFF:
-                    self._results.append([0] * 1024)
+                if final_flag == ALL_ZEROES_FLAG:
+                    self._results.append([0] * X123_NUM_ENERGY_BINS)
 
                 # CASE B: RAW DATA (Flag is 0)
                 elif final_flag == 0:
@@ -96,8 +101,8 @@ class ReassembleSpectrum:
                         val = b0 | (b1 << 8) | (b2 << 16)
                         spectrum.append(val)
 
-                    # Trim padding (force 1024 bins)
-                    self._results.append(spectrum[:1024])
+                    # Trim padding (force X123_NUM_ENERGY_BINS bins)
+                    self._results.append(spectrum[:X123_NUM_ENERGY_BINS])
 
                 # CASE C: COMPRESSED DATA
                 else:
@@ -116,10 +121,10 @@ class ReassembleSpectrum:
 
                         # 3. Reconstruct the Full 256-Byte Map
                         # Initialize full map with zeros
-                        full_map = [0] * 256
+                        full_map = [0] * X123_BYTES_PER_MAP
                         # Copy the slice into the correct position
                         for i in range(header_len):
-                            if (start_idx + i) < 256:
+                            if (start_idx + i) < X123_BYTES_PER_MAP:
                                 full_map[start_idx + i] = header_slice[i]
 
                         # 4. Variable Byte Decoding
@@ -130,7 +135,7 @@ class ReassembleSpectrum:
                         for map_byte in full_map:
                             # Process 4 bins per map byte (2 bits each)
                             # Order: LSB first (Bits 0-1, then 2-3, 4-5, 6-7)
-                            for i in range(4):
+                            for i in range(X123_BINS_PER_BYTE):
                                 code = (map_byte >> (i * 2)) & 0x03
 
                                 val = 0
@@ -152,11 +157,11 @@ class ReassembleSpectrum:
 
                                 spectrum.append(val)
 
-                                # Stop exactly at 1024 to ignore any padding
-                                if len(spectrum) >= 1024:
+                                # Stop exactly at X123_NUM_ENERGY_BINS to ignore any padding
+                                if len(spectrum) >= X123_NUM_ENERGY_BINS:
                                     break
 
-                            if len(spectrum) >= 1024:
+                            if len(spectrum) >= X123_NUM_ENERGY_BINS:
                                 break
 
                         self._results.append(spectrum)
