@@ -36,11 +36,24 @@ class DecompressError(Exception):
 
 
 class ReassembleSpectrum:
-    def __init__(self):
+    """Class to parse SASS' X123 data packets into an energy-bin spectrum."""
+
+    def __init__(self) -> None:
         self._buffers = {}
         self._results = []
 
-    def call(self, packets):
+    def call(self, packets: list) -> None: # noqa: C901,PLR0912,PLR0915
+        """Given a list of SASS X123 data packets, produce spectra.
+
+        Parameters
+        ----------
+        packets: list
+            A list of X123 data packets.
+
+        Returns
+        -------
+        Nothing. Instead the results are placed into the calling object's 'results' instance variable.
+        """
         for packet in packets:
             try:
                 group_id = packet["X123_Group_Num"]
