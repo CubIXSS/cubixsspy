@@ -23,6 +23,13 @@ sass_packet_definition = ccsdspy.FixedLength([
     PacketField(name="Checksum", data_type="uint", bit_length=32,byte_order="little"),
 ])
 
+class ChunkError(Exception):
+    """Raised when the X123_Group_Count is larger than the X123_Group_Len."""
+
+class DecompressError(Exception):
+    """Raised when there is an error in the decompression of SASS data."""
+
+
 class ReassembleSpectrum:
     def __init__(self):
         self._buffers = {}
@@ -56,8 +63,7 @@ class ReassembleSpectrum:
                     # Update flag just in case (usually consistent across packets)
                     entry["cmp_flag"] = cmp_flag
             else:
-                # Logger.error(f"Index {chunk_index} out of bounds for total {total_chunks}")
-                raise RuntimeError("TODO")
+                raise ChunkError(f"Index {chunk_index} out of bounds for total {total_chunks}")
 
             if entry["received_count"] >= total_chunks:
 
@@ -155,9 +161,8 @@ class ReassembleSpectrum:
 
                         self._results.append(spectrum)
 
-                    except Exception:
-                        # Logger.error(f"Decompression Logic Failed: {e}")
-                        raise RuntimeError("TODO")
+                    except Exception as err:
+                        raise DecompressError("Decompression Logic Failed") from err
 
 if __name__ == "__main__":
     packets = sass_packet_definition.load("/Users/mhughes/repos/cubixsspy/data/sass_compressed_fake_data_2026_02_12.bin")
