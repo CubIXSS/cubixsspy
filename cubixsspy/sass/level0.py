@@ -26,7 +26,7 @@ sass_packet_definition = ccsdspy.FixedLength([
 ALL_ZEROES_FLAG = 0xFFFF
 X123_NUM_ENERGY_BINS = 1024
 X123_BINS_PER_BYTE = 4
-X123_BYTES_PER_MAP = X123_NUM_ENERGY_BINS / X123_BINS_PER_BYTE
+X123_BYTES_PER_MAP = 256
 
 class ChunkError(Exception):
     """Raised when the X123_Group_Count is larger than the X123_Group_Len."""
