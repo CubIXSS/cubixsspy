@@ -63,7 +63,7 @@ class ReassembleSpectrum:
                 chunk_data = packet["X123_DATA"]
 
             except KeyError:
-                self._results.append([])
+                self.results.append([])
 
             if group_id not in self._buffers:
                 self._buffers[group_id] = {
@@ -102,7 +102,7 @@ class ReassembleSpectrum:
 
                 # CASE A: ALL ZEROS (Special Flag)
                 if final_flag == ALL_ZEROES_FLAG:
-                    self._results.append([0] * X123_NUM_ENERGY_BINS)
+                    self.results.append([0] * X123_NUM_ENERGY_BINS)
 
                 # CASE B: RAW DATA (Flag is 0)
                 elif final_flag == 0:
@@ -115,7 +115,7 @@ class ReassembleSpectrum:
                         spectrum.append(val)
 
                     # Trim padding (force X123_NUM_ENERGY_BINS bins)
-                    self._results.append(spectrum[:X123_NUM_ENERGY_BINS])
+                    self.results.append(spectrum[:X123_NUM_ENERGY_BINS])
 
                 # CASE C: COMPRESSED DATA
                 else:
@@ -127,7 +127,7 @@ class ReassembleSpectrum:
 
                         # 2. Split Payload into Header Slice and Data Stream
                         if len(raw_bytes) < header_len:
-                            self._results.append([])
+                            self.results.append([])
 
                         header_slice = raw_bytes[0: header_len]
                         data_stream = raw_bytes[header_len:]
@@ -174,7 +174,7 @@ class ReassembleSpectrum:
                             if len(spectrum) >= X123_NUM_ENERGY_BINS:
                                 break
 
-                        self._results.append(spectrum)
+                        self.results.append(spectrum)
 
                     except Exception as err:
                         raise DecompressError("Decompression Logic Failed") from err
