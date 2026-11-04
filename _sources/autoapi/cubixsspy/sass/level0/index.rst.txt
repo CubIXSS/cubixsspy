@@ -4,3 +4,118 @@ cubixsspy.sass.level0
 .. py:module:: cubixsspy.sass.level0
 
 
+Attributes
+----------
+
+.. autoapisummary::
+
+   cubixsspy.sass.level0.sass_packet_definition
+   cubixsspy.sass.level0.ALL_ZEROES_FLAG
+   cubixsspy.sass.level0.X123_NUM_ENERGY_BINS
+   cubixsspy.sass.level0.X123_BINS_PER_BYTE
+   cubixsspy.sass.level0.X123_BYTES_PER_MAP
+
+
+Exceptions
+----------
+
+.. autoapisummary::
+
+   cubixsspy.sass.level0.ChunkError
+   cubixsspy.sass.level0.DecompressError
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   cubixsspy.sass.level0.ReassembleSpectrum
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   cubixsspy.sass.level0.sass_level0_ingest_tlm
+   cubixsspy.sass.level0.get_level0_wcs
+
+
+Module Contents
+---------------
+
+.. py:data:: sass_packet_definition
+
+.. py:data:: ALL_ZEROES_FLAG
+   :value: 65535
+
+
+.. py:data:: X123_NUM_ENERGY_BINS
+   :value: 1024
+
+
+.. py:data:: X123_BINS_PER_BYTE
+   :value: 4
+
+
+.. py:data:: X123_BYTES_PER_MAP
+   :value: 256
+
+
+.. py:exception:: ChunkError
+
+   Bases: :py:obj:`Exception`
+
+
+   Raised when the X123_Group_Count is larger than the X123_Group_Len.
+
+
+.. py:exception:: DecompressError
+
+   Bases: :py:obj:`Exception`
+
+
+   Raised when there is an error in the decompression of SASS data.
+
+
+.. py:class:: ReassembleSpectrum
+
+   Class to parse SASS' X123 data packets into an energy-bin spectrum.
+
+
+   .. py:attribute:: _buffers
+
+
+   .. py:attribute:: results
+      :value: []
+
+
+
+   .. py:method:: call(packets: list) -> None
+
+      Given a list of SASS X123 data packets, produce spectra.
+
+      :param packets: A list of X123 data packets.
+      :type packets: list
+
+      :rtype: Nothing. Instead the results are placed into the calling object's 'results' instance variable.
+
+
+
+.. py:function:: sass_level0_ingest_tlm(input_file: str) -> list[ndcube.NDCube]
+
+   Produce a list of SASS spectra from a binary telemetry file.
+
+   :param input_file: Path to file on the local file system, or file-like object
+   :type input_file: str
+
+   :returns: **cubes** -- A list of NDCubes containing spectra, metadata, and a wcs.
+   :rtype: list[NDCube]
+
+
+.. py:function:: get_level0_wcs() -> astropy.wcs.WCS
+
+   Get a SASS Level-0 WCS.
+
+
