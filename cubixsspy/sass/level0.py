@@ -2,8 +2,8 @@ import ccsdspy
 from ccsdspy import PacketArray, PacketField
 
 sass_packet_definition = ccsdspy.FixedLength([
-    PacketField(name="TIME_SEC", data_type="uint", bit_length=32, byte_order="little"),
-    PacketField(name="TIME_SUBSEC",   data_type="uint", bit_length=16, byte_order="little"),
+    PacketField(name="TIME_SEC", data_type="uint", bit_length=32, byte_order="big"),
+    PacketField(name="TIME_SUBSEC",   data_type="uint", bit_length=16, byte_order="big"),
     PacketField(name="SECHDR_SPARE",   data_type="uint", bit_length=32,byte_order="little"),
     PacketField(name="DEVICE_ID",   data_type="uint", bit_length=8,byte_order="little"),
     PacketField(name="SASS_SCI_SPARE1",  data_type="uint",  bit_length=8,byte_order="little"),
