@@ -215,7 +215,7 @@ def sass_level0_ingest_tlm(input_file: str) -> list[NDCube]:
     converter = ReassembleSpectrum()
     converter.call(packets)
 
-    product_code = "S0S1"
+    product_code = "S0S1" #this needs to be not made a constant
     cubes = []
     for i, result in enumerate(converter.results):
         if len(result)!=0:
@@ -230,6 +230,7 @@ def get_level0_wcs()->WCS:
     wcs_dict = {
         "WCSNAME": "Detector Channel",
 # possibly need to def_physical_type() below to make this work: "CTYPE1": "ENER",
+# otherwise get errors from wcs that "chan" is a unit of mass (?) not energy
         "NAXIS1": 1024,
         "CDELT1": 1,
         "CUNIT1": ("chan", "detector channel"),
