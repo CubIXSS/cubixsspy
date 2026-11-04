@@ -195,7 +195,7 @@ class ReassembleSpectrum:
                     except Exception as err:
                         raise DecompressError("Decompression Logic Failed") from err
 
-def sass_level0_ingest_tlm(input_file: str) -> list:
+def sass_level0_ingest_tlm(input_file: str) -> list[NDCube]:
     """Produce a list of SASS spectra from a binary telemetry file.
 
     Parameters
@@ -205,7 +205,7 @@ def sass_level0_ingest_tlm(input_file: str) -> list:
 
     Returns
     -------
-    cubes: list
+    cubes: list[NDCube]
         A list of NDCubes containing spectra, metadata, and a wcs.
     """
     packets = sass_packet_definition.load(input_file)
