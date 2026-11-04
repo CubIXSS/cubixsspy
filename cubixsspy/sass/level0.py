@@ -215,7 +215,7 @@ def sass_level0_ingest_tlm(input_file: str) -> list[NDCube]:
     converter = ReassembleSpectrum()
     converter.call(packets)
 
-    product_code = "S0S1" #this needs to be not made a constant
+    product_code = "S0S1" # TODO(d-lamb): https://github.com/CubIXSS/cubixsspy/issues/39 #noqa: FIX002
     cubes = []
     for i, result in enumerate(converter.results):
         if len(result)!=0:
