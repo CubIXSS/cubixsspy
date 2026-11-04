@@ -11,8 +11,9 @@ def test_sass_level0_ingest_tlm():
         sass_level0_ingest_tlm("no_file")
 
     sample_file = Path(TEST_DIR) / "test_data" / "sass_compressed_fake_data_2026_02_12.bin"
-    spectra = sass_level0_ingest_tlm(sample_file)
-    assert len(spectra)>0
+    assert sample_file.is_file()
+    cubes = sass_level0_ingest_tlm(sample_file)
+    assert len(cubes)>0
 
-    spectra_max_length = max([len(_) for _ in spectra])
+    spectra_max_length = max([len(_.data) for _ in cubes])
     assert spectra_max_length == 1024

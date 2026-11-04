@@ -1,5 +1,11 @@
+from datetime import UTC, datetime
+
 import ccsdspy
-from ccsdspy import PacketArray, PacketField
+from astropy.wcs import WCS
+from ccsdspy import PacketArray, PacketField, converters
+from ndcube import NDCube
+
+from cubixsspy.data import load_template_header
 
 sass_packet_definition = ccsdspy.FixedLength([
     PacketField(name="TIME_SEC", data_type="uint", bit_length=32, byte_order="big"),
@@ -22,6 +28,16 @@ sass_packet_definition = ccsdspy.FixedLength([
     ),
     PacketField(name="Checksum", data_type="uint", bit_length=32,byte_order="little"),
 ])
+
+#check if this is correct or if we need a TAI converter
+sass_packet_definition.add_converted_field(
+    ("TIME_SEC", "TIME_SUBSEC"),
+    "Time_Converted",
+    converters.DatetimeConverter(
+       since=datetime(1970, 1, 1,tzinfo=UTC),
+       units=("seconds", "microseconds"),
+    ),
+)
 
 ALL_ZEROES_FLAG = 0xFFFF
 X123_NUM_ENERGY_BINS = 1024
@@ -189,8 +205,8 @@ def sass_level0_ingest_tlm(input_file: str) -> list:
 
     Returns
     -------
-    spectra: list
-        A list of 1024-energy-bin spectra.
+    cubes: list
+        A list of NDCubes containing spectra, metadata, and a wcs.
     """
     packets = sass_packet_definition.load(input_file)
 
@@ -199,4 +215,26 @@ def sass_level0_ingest_tlm(input_file: str) -> list:
     converter = ReassembleSpectrum()
     converter.call(packets)
 
-    return [r for r in converter.results if len(r) != 0]
+    product_code = "S0S1"
+    cubes = []
+    for i, result in enumerate(converter.results):
+        if len(result)!=0:
+            hdr = load_template_header(product_code=product_code)
+            hdr["DATE-OBS"] = packets[i]["Time_Converted"].strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3]
+            cube = NDCube(data=result, meta=hdr, wcs=get_level0_wcs())
+            cubes.append(cube)
+    return cubes
+
+def get_level0_wcs()->WCS:
+    """Get a SASS Level-0 WCS."""
+    wcs_dict = {
+        "WCSNAME": "Detector Channel",
+# possibly need to def_physical_type() below to make this work: "CTYPE1": "ENER",
+        "NAXIS1": 1024,
+        "CDELT1": 1,
+        "CUNIT1": ("chan", "detector channel"),
+        "CRVAL1": 1,
+        "CRPIX1": 1,
+    }
+
+    return WCS(wcs_dict, key=" ")
