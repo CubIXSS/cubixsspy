@@ -215,12 +215,14 @@ def sass_level0_ingest_tlm(input_file: str) -> list[NDCube]:
     converter = ReassembleSpectrum()
     converter.call(packets)
 
-    product_code = "S0S1" # TODO(d-lamb): https://github.com/CubIXSS/cubixsspy/issues/39 #noqa: FIX002
     cubes = []
     for i, result in enumerate(converter.results):
+#"results" only contains the numeric data for the spectrum, we still need "packets" to get the metadata
         if len(result)!=0:
-            hdr = load_template_header(product_code=product_code)
+            product_code = get_sass_prodcode_from_device_id(packets[i]["DEVICE_ID"])
+            hdr = load_template_header(product_code=product_code[0])
             hdr["DATE-OBS"] = packets[i]["Time_Converted"].strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3]
+            hdr["PRODCODE"] = (product_code[0], product_code[1])
             cube = NDCube(data=result, meta=hdr, wcs=get_level0_wcs())
             cubes.append(cube)
     return cubes
@@ -239,3 +241,29 @@ def get_level0_wcs()->WCS:
     }
 
     return WCS(wcs_dict, key=" ")
+
+def get_sass_prodcode_from_device_id(device_id: int)->tuple:
+    """Given a SASS telemetry device ID, return the product code.
+
+    Parameters
+    ----------
+    device_id: int
+        The device id for a given packet. Must be 0, 1, 2, or 3.
+
+    Returns
+    -------
+    prodcode: tuple
+        The first element of the tuple is the 4-character product code,
+        the second element is the comment for the FITS header.
+    """
+    match device_id:
+        case 0:
+            return ("S0S1", "Raw spectrum, Polyimide-thin filter")
+        case 1:
+            return ("S0S2", "Raw spectrum, Polyimide-med filter")
+        case 2:
+            return ("S0S3", "Raw spectrum, Polyimide-thick filter")
+        case 3:
+            return ("S0C1", "Raw spectrum, Al filter")
+        case _:
+            raise ValueError("device_id should be 0, 1, 2 or 3.")
