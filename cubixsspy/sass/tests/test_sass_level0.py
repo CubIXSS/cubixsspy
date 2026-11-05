@@ -17,3 +17,6 @@ def test_sass_level0_ingest_tlm():
 
     spectra_max_length = max([len(_.data) for _ in cubes])
     assert spectra_max_length == 1024
+
+    hdr = cubes[100].meta
+    assert (hdr["PRODCODE"],hdr.cards["PRODCODE"].comment) == ("S0S1", "Raw spectrum, Polyimide-thin filter")
