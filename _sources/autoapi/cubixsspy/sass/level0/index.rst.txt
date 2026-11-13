@@ -40,6 +40,7 @@ Functions
 
    cubixsspy.sass.level0.sass_level0_ingest_tlm
    cubixsspy.sass.level0.get_level0_wcs
+   cubixsspy.sass.level0.get_sass_prodcode_from_device_id
 
 
 Module Contents
@@ -117,5 +118,17 @@ Module Contents
 .. py:function:: get_level0_wcs() -> astropy.wcs.WCS
 
    Get a SASS Level-0 WCS.
+
+
+.. py:function:: get_sass_prodcode_from_device_id(device_id: int) -> tuple
+
+   Given a SASS telemetry device ID, return the product code.
+
+   :param device_id: The device id for a given packet. Must be 0, 1, 2, or 3.
+   :type device_id: int
+
+   :returns: **prodcode** -- The first element of the tuple is the 4-character product code,
+             the second element is the comment for the FITS header.
+   :rtype: tuple
 
 

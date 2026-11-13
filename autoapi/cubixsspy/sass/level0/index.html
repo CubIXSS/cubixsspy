@@ -452,6 +452,9 @@
 <tr class="row-even"><td><p><a class="reference internal" href="#cubixsspy.sass.level0.get_level0_wcs" title="cubixsspy.sass.level0.get_level0_wcs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_level0_wcs</span></code></a>() → astropy.wcs.WCS</p></td>
 <td><p>Get a SASS Level-0 WCS.</p></td>
 </tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cubixsspy.sass.level0.get_sass_prodcode_from_device_id" title="cubixsspy.sass.level0.get_sass_prodcode_from_device_id"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_sass_prodcode_from_device_id</span></code></a>(device_id) → tuple</p></td>
+<td><p>Given a SASS telemetry device ID, return the product code.</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -550,6 +553,24 @@
 <dd><p>Get a SASS Level-0 WCS.</p>
 </dd></dl>
 
+<dl class="py function">
+<dt class="sig sig-object py" id="cubixsspy.sass.level0.get_sass_prodcode_from_device_id">
+<span class="sig-prename descclassname"><span class="pre">cubixsspy.sass.level0.</span></span><span class="sig-name descname"><span class="pre">get_sass_prodcode_from_device_id</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">device_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span></span></span><a class="headerlink" href="#cubixsspy.sass.level0.get_sass_prodcode_from_device_id" title="Link to this definition">#</a></dt>
+<dd><p>Given a SASS telemetry device ID, return the product code.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>device_id</strong> (<em>int</em>) – The device id for a given packet. Must be 0, 1, 2, or 3.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>prodcode</strong> – The first element of the tuple is the 4-character product code,
+the second element is the comment for the FITS header.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple</p>
+</dd>
+</dl>
+</dd></dl>
+
 </section>
 </section>
 
@@ -620,6 +641,7 @@
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cubixsspy.sass.level0.sass_level0_ingest_tlm"><code class="docutils literal notranslate"><span class="pre">sass_level0_ingest_tlm()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cubixsspy.sass.level0.get_level0_wcs"><code class="docutils literal notranslate"><span class="pre">get_level0_wcs()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cubixsspy.sass.level0.get_sass_prodcode_from_device_id"><code class="docutils literal notranslate"><span class="pre">get_sass_prodcode_from_device_id()</span></code></a></li>
 </ul>
 </li>
 </ul>
