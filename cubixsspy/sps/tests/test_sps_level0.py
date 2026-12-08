@@ -12,8 +12,8 @@ def test_validate_file():
     assert(missing_bytes==0)
     validate_results = ccsdspy.utils.validate(packet_file,valid_apids=[0x74])
 
-    # validation on large files currently fails due to https://github.com/CCSDSPy/ccsdspy/issues/170 but this small file is OK
-    assert(len(validate_results)==0) 
+    # validation on large files currently fails due to https://github.com/CCSDSPy/ccsdspy/issues/170 but this one is OK
+    assert(len(validate_results)==0)
     # now read the file using the packet definition
     result = sps_packet_definition.load(packet_file, include_primary_header=True)
 

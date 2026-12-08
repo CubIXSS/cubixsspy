@@ -1,12 +1,7 @@
 import ccsdspy
+from astropy.table import Table
+from astropy.time import Time
 from ccsdspy import PacketArray, PacketField, converters
-
-import numpy as np
-from astropy.io import ascii
-from astropy.table import Table
-from astropy.table import Table
-from astropy.time import Time, TimeUnix, TimeUnixTai
-from astropy.timeseries import TimeSeries
 
 sps_packet_definition = ccsdspy.FixedLength([
     PacketField(name="TIME_SEC", data_type="uint", bit_length=32, byte_order="big"),
@@ -93,9 +88,10 @@ for field, rule in linear_converting_fields.items():
         converters.LinearConverter(slope=rule[1],intercept=rule[0]),
         )
 
-FIELDS_TO_SKIP = ["SECHDR_SPARE", *linear_converting_fields.keys(), "CDH_DAC_1", "FLARE_MAGNITUDE", "FLARE_MODE", "Filler"]
+FIELDS_TO_SKIP = ["SECHDR_SPARE", *linear_converting_fields.keys(),
+                  "CDH_DAC_1", "FLARE_MAGNITUDE", "FLARE_MODE", "Filler"]
 
-def sps_level0_ingest_tlm(input_file: str):# -> list[NDCube]:
+def sps_level0_ingest_tlm(input_file: str)->None:# -> list[NDCube]:
     """Ingest a SPS telemetry file."""
     result = sps_packet_definition.load(input_file, include_primary_header=False)
 
@@ -103,14 +99,16 @@ def sps_level0_ingest_tlm(input_file: str):# -> list[NDCube]:
                          , format="unix_tai")
     filename_timestamp = filename_time.utc.strftime("%Y%m%d_%H%M%S") #add ".%f" if we want fractional seconds later
 
+    # make this into a Timeseries later: from astropy.timeseries import TimeSeries
     data = Table()
-    for k, v in result.items():
-        if k in FIELDS_TO_SKIP:
+    for key, value in result.items():
+        key_to_use = key
+        if key in FIELDS_TO_SKIP:
             continue
-        parts = k.split("_")
+        parts = key.split("_")
         if parts[-1][0:4] == "CONV":
-            k = "_".join([*parts[:-1],parts[-1][4:].upper()])
-        data[k] = v
+            key_to_use = "_".join([*parts[:-1],parts[-1][4:].upper()])
+        data[key_to_use] = value
 
     data.write(f"CubIXSS_P0QD_{filename_timestamp}.ecsv", overwrite=True)
 
