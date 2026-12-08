@@ -1,6 +1,12 @@
 import ccsdspy
 from ccsdspy import PacketArray, PacketField, converters
 
+import numpy as np
+from astropy.io import ascii
+from astropy.table import Table
+from astropy.table import Table
+from astropy.time import Time, TimeUnix, TimeUnixTai
+from astropy.timeseries import TimeSeries
 
 sps_packet_definition = ccsdspy.FixedLength([
     PacketField(name="TIME_SEC", data_type="uint", bit_length=32, byte_order="big"),
@@ -86,3 +92,25 @@ for field, rule in linear_converting_fields.items():
         field + "_CONV" + rule[2],
         converters.LinearConverter(slope=rule[1],intercept=rule[0]),
         )
+
+FIELDS_TO_SKIP = ["SECHDR_SPARE", *linear_converting_fields.keys(), "CDH_DAC_1", "FLARE_MAGNITUDE", "FLARE_MODE", "Filler"]
+
+def sps_level0_ingest_tlm(input_file: str):# -> list[NDCube]:
+    """Ingest a SPS telemetry file."""
+    result = sps_packet_definition.load(input_file, include_primary_header=False)
+
+    filename_time = Time(result["TIME_SEC"][0] #+ result["TIME_SUBSEC"][0]/65536
+                         , format="unix_tai")
+    filename_timestamp = filename_time.utc.strftime("%Y%m%d_%H%M%S") #add ".%f" if we want fractional seconds later
+
+    data = Table()
+    for k, v in result.items():
+        if k in FIELDS_TO_SKIP:
+            continue
+        parts = k.split("_")
+        if parts[-1][0:4] == "CONV":
+            k = "_".join([*parts[:-1],parts[-1][4:].upper()])
+        data[k] = v
+
+    data.write(f"CubIXSS_P0QD_{filename_timestamp}.ecsv", overwrite=True)
+
