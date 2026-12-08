@@ -1,4 +1,5 @@
 import ccsdspy
+import numpy as np
 from astropy.table import Table
 from astropy.time import Time
 from ccsdspy import PacketArray, PacketField, converters
@@ -103,12 +104,14 @@ def sps_level0_ingest_tlm(input_file: str)->None:# -> list[NDCube]:
     data = Table()
     for key, value in result.items():
         key_to_use = key
+        value_to_use = value
         if key in FIELDS_TO_SKIP:
             continue
         parts = key.split("_")
         if parts[-1][0:4] == "CONV":
             key_to_use = "_".join([*parts[:-1],parts[-1][4:].upper()])
-        data[key_to_use] = value
+            value_to_use = np.round(value,6)
+        data[key_to_use] = value_to_use
 
     data.write(f"CubIXSS_P0QD_{filename_timestamp}.ecsv", overwrite=True)
 
