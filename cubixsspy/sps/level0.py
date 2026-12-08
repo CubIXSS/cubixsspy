@@ -65,3 +65,24 @@ sps_packet_definition = ccsdspy.FixedLength([
     PacketField(name="Filler", data_type="fill", bit_length=16, byte_order="little"),
     PacketField(name="SPS_CCSDS_CHECKSUM", data_type="uint", bit_length=32, byte_order="little"),
 ])
+
+# these need LINEAR converters:
+linear_converting_fields = {
+    "CDH_ANALOG_5V":  (0, 0.0016113, "V"),
+    "CDH_ANALOG_3V3": (0, 0.0016113, "V"),
+    "CDH_ANALOG_2V5": (0, 0.0016113, "V"),
+    "CDH_ANALOG_1V8": (0, 0.00080566, "V"),
+    "TEMPERATURE_ARM": (-50.0, 0.080566, "degC"),
+    "CDH_ANALOG_VBAT": (0, 0.0080566, "V"),
+    "TEMPERATURE_ADC": (-50.0, 0.080566, "degC"),
+    "SENSOR_DIODE1_TEMPERATURE": (0, 0.01, "degC"),
+    "SENSOR_DIODE2_TEMPERATURE": (0, 0.01, "degC"),
+    "SENSOR_BOARD_TEMPERATURE":  (0, 0.01, "degC"),
+}
+
+for field, rule in linear_converting_fields.items():
+    sps_packet_definition.add_converted_field(
+        field,
+        field + "_CONV" + rule[2],
+        converters.LinearConverter(slope=rule[1],intercept=rule[0]),
+        )
