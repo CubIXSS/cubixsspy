@@ -1,7 +1,7 @@
 import ccsdspy
 import numpy as np
 from astropy.table import Table
-from astropy.time import Time
+from astropy.time import Time, TimeDelta
 from ccsdspy import PacketArray, PacketField, converters
 
 sps_packet_definition = ccsdspy.FixedLength([
@@ -100,8 +100,16 @@ def sps_level0_ingest_tlm(input_file: str)->None:# -> list[NDCube]:
                          , format="unix_tai")
     filename_timestamp = filename_time.utc.strftime("%Y%m%d_%H%M%S") #add ".%f" if we want fractional seconds later
 
-    # make this into a Timeseries later: from astropy.timeseries import TimeSeries
+    tai_epoch = Time("1970-01-01T00:00:00", scale="tai")
+    time_offsets = TimeDelta(
+        result["TIME_SEC"],
+        result["TIME_SUBSEC"] / 65536.0,
+        format="sec",
+    )
+    times = tai_epoch + time_offsets
+
     data = Table()
+    data["TIME_TAI"] = times
     for key, value in result.items():
         key_to_use = key
         value_to_use = value
