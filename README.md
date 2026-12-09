@@ -1,5 +1,9 @@
 # CubIXSSPy
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24987870.svg)](https://doi.org/10.5281/zenodo.24987870)
+[![CI](https://github.com/CubIXSS/cubixsspy/actions/workflows/CI.yml/badge.svg)](https://github.com/CubIXSS/cubixsspy/actions/workflows/CI.yml)
+[![codecov](https://codecov.io/gh/CubIXSS/cubixsspy/graph/badge.svg?token=Za0pTvatW3)](https://codecov.io/gh/CubIXSS/cubixsspy)
+
 Data reduction pipeline for CubIXSS data.
 
 The CubeSat Imaging X-Ray Solar Spectrometer (CubIXSS) is a NASA cubesat mission led by the Southwest Research Institute that will "measure the elemental composition of hot, multimillion-degree plasmas in the Sun’s corona – its outermost atmosphere."
