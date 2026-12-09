@@ -92,8 +92,13 @@ for field, rule in linear_converting_fields.items():
 FIELDS_TO_SKIP = ["SECHDR_SPARE", *linear_converting_fields.keys(),
                   "CDH_DAC_1", "FLARE_MAGNITUDE", "FLARE_MODE", "Filler"]
 
-def sps_level0_ingest_tlm(input_file: str)->None:# -> list[NDCube]:
+def sps_level0_ingest_tlm(input_file: str, outformat: None)->None:# -> list[NDCube]:
     """Ingest a SPS telemetry file."""
+    if outformat is None:
+        outformat = "ecsv"
+    if outformat not in ["ecsv", "fits"]:
+        raise RuntimeError("if given, outformat must be 'ecsv' or 'fits'")
+
     result = sps_packet_definition.load(input_file, include_primary_header=False)
 
     filename_time = Time(result["TIME_SEC"][0] #+ result["TIME_SUBSEC"][0]/65536
@@ -121,5 +126,5 @@ def sps_level0_ingest_tlm(input_file: str)->None:# -> list[NDCube]:
             value_to_use = np.round(value,6)
         data[key_to_use] = value_to_use
 
-    data.write(f"CubIXSS_P0QD_{filename_timestamp}.ecsv", overwrite=True)
+    data.write(f"CubIXSS_P0QD_{filename_timestamp}.{outformat}", overwrite=True)
 
