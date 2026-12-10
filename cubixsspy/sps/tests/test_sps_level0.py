@@ -21,5 +21,5 @@ def test_validate_file():
 
 
 def test_sps_level0_ingest_tlm():
-    sps_level0_ingest_tlm(packet_file, format=None)
-    sps_level0_ingest_tlm(packet_file, format="fits")
+    sps_level0_ingest_tlm(packet_file, outformat=None)
+    sps_level0_ingest_tlm(packet_file, outformat="fits")
