@@ -1,9 +1,9 @@
+import astropy.units as u
 import ccsdspy
 import numpy as np
 from astropy.table import Table
 from astropy.time import Time, TimeDelta
 from ccsdspy import PacketArray, PacketField, converters
-import astropy.units as u
 
 sps_packet_definition = ccsdspy.FixedLength([
     PacketField(name="TIME_SEC", data_type="uint", bit_length=32, byte_order="big"),
@@ -120,7 +120,17 @@ fields_to_units = {
 }
 
 def sps_level0_ingest_tlm(input_file: str, outformat: None)->None:# -> list[NDCube]:
-    """Ingest a SPS telemetry file."""
+    """Ingest a SPS telemetry file.
+
+    This function reads in a SPS telemetry file. For now, it writes output to the current directory.
+
+    It does not verify the Fletcher-32 Checksum. If desired, that needs to happen before the input
+    file is loaded because the LinearConverter changes the file.
+
+    It should create a database entry for the telemetry file with relevant information.
+    See the SOC Pipeline Interfaces document for a description of what goes in the tlm_files table.
+
+    """
     if outformat is None:
         outformat = "ecsv"
     if outformat not in ["ecsv", "fits"]:
@@ -153,7 +163,7 @@ def sps_level0_ingest_tlm(input_file: str, outformat: None)->None:# -> list[NDCu
         if parts[-1] == "CONV":
             key_to_use = "_".join(parts[:-1])
             value_to_use = np.round(value,6)
-        data[key_to_use] = value_to_use 
+        data[key_to_use] = value_to_use
 
         #directly assign the unit to avoid automatic upcasting of int to float
         if key_to_use in fields_with_units:
