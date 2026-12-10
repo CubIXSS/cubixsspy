@@ -3,6 +3,7 @@ import numpy as np
 from astropy.table import Table
 from astropy.time import Time, TimeDelta
 from ccsdspy import PacketArray, PacketField, converters
+import astropy.units as u
 
 sps_packet_definition = ccsdspy.FixedLength([
     PacketField(name="TIME_SEC", data_type="uint", bit_length=32, byte_order="big"),
@@ -70,27 +71,53 @@ sps_packet_definition = ccsdspy.FixedLength([
 
 # these need LINEAR converters:
 linear_converting_fields = {
-    "CDH_ANALOG_5V":  (0, 0.0016113, "V"),
-    "CDH_ANALOG_3V3": (0, 0.0016113, "V"),
-    "CDH_ANALOG_2V5": (0, 0.0016113, "V"),
-    "CDH_ANALOG_1V8": (0, 0.00080566, "V"),
-    "TEMPERATURE_ARM": (-50.0, 0.080566, "degC"),
-    "CDH_ANALOG_VBAT": (0, 0.0080566, "V"),
-    "TEMPERATURE_ADC": (-50.0, 0.080566, "degC"),
-    "SENSOR_DIODE1_TEMPERATURE": (0, 0.01, "degC"),
-    "SENSOR_DIODE2_TEMPERATURE": (0, 0.01, "degC"),
-    "SENSOR_BOARD_TEMPERATURE":  (0, 0.01, "degC"),
+    "CDH_ANALOG_5V":  (0, 0.0016113),
+    "CDH_ANALOG_3V3": (0, 0.0016113),
+    "CDH_ANALOG_2V5": (0, 0.0016113),
+    "CDH_ANALOG_1V8": (0, 0.00080566),
+    "TEMPERATURE_ARM": (-50.0, 0.080566),
+    "CDH_ANALOG_VBAT": (0, 0.0080566),
+    "TEMPERATURE_ADC": (-50.0, 0.080566),
+    "SENSOR_DIODE1_TEMPERATURE": (0, 0.01),
+    "SENSOR_DIODE2_TEMPERATURE": (0, 0.01),
+    "SENSOR_BOARD_TEMPERATURE":  (0, 0.01),
 }
 
 for field, rule in linear_converting_fields.items():
     sps_packet_definition.add_converted_field(
         field,
-        field + "_CONV" + rule[2],
+        field + "_CONV",
         converters.LinearConverter(slope=rule[1],intercept=rule[0]),
         )
 
 FIELDS_TO_SKIP = ["SECHDR_SPARE", *linear_converting_fields.keys(),
                   "CDH_DAC_1", "FLARE_MAGNITUDE", "FLARE_MODE", "Filler"]
+
+fields_to_units = {
+    "SPS_CCSDS_TIME_MILLISEC": u.ms,
+    "SPS_CCSDS_TIME_GPS_SEC": u.s,
+    "POWER_3V3_MV": u.mV,
+    "POWER_3V3_MA": u.mA,
+    "POWER_5V_MV": u.mV,
+    "POWER_5V_MA": u.mA,
+    "POWER_VBAT_MV": u.mV,
+    "POWER_VBAT_MA": u.mA,
+    "CDH_ANALOG_5V": u.V,
+    "CDH_ANALOG_3V3": u.V,
+    "CDH_ANALOG_2V5": u.V,
+    "CDH_ANALOG_1V8": u.V,
+    "TEMPERATURE_ARM": u.deg_C,
+    "CDH_ANALOG_VBAT": u.V,
+    "TEMPERATURE_ADC": u.deg_C,
+    "SENSOR_DIODE1_TEMPERATURE": u.deg_C,
+    "SENSOR_DIODE2_TEMPERATURE": u.deg_C,
+    "SENSOR_BOARD_TEMPERATURE": u.deg_C,
+    "SPS1_X": u.arcsec,
+    "SPS1_Y": u.arcsec,
+    "SPS2_X": u.arcsec,
+    "SPS2_Y": u.arcsec,
+    "TLM_INTEG_TIME": u.ms,
+}
 
 def sps_level0_ingest_tlm(input_file: str, outformat: None)->None:# -> list[NDCube]:
     """Ingest a SPS telemetry file."""
@@ -113,6 +140,8 @@ def sps_level0_ingest_tlm(input_file: str, outformat: None)->None:# -> list[NDCu
     )
     times = tai_epoch + time_offsets
 
+    fields_with_units = fields_to_units.keys()
+
     data = Table()
     data["TIME_TAI"] = times
     for key, value in result.items():
@@ -121,10 +150,14 @@ def sps_level0_ingest_tlm(input_file: str, outformat: None)->None:# -> list[NDCu
         if key in FIELDS_TO_SKIP:
             continue
         parts = key.split("_")
-        if parts[-1][0:4] == "CONV":
-            key_to_use = "_".join([*parts[:-1],parts[-1][4:].upper()])
+        if parts[-1] == "CONV":
+            key_to_use = "_".join(parts[:-1])
             value_to_use = np.round(value,6)
-        data[key_to_use] = value_to_use
+        data[key_to_use] = value_to_use 
+
+        #directly assign the unit to avoid automatic upcasting of int to float
+        if key_to_use in fields_with_units:
+            data[key_to_use].unit = fields_to_units[key_to_use]
 
     data.write(f"CubIXSS_P0QD_{filename_timestamp}.{outformat}", overwrite=True)
 
