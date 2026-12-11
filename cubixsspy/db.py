@@ -1,9 +1,13 @@
 """Handles database interactions."""
-from prefect_sqlalchemy import SqlAlchemyConnector
-from sqlalchemy import TEXT, Column, DateTime, Integer, String
-from sqlalchemy.orm import Session, declarative_base
+from datetime import datetime
 
-Base = declarative_base()
+from prefect_sqlalchemy import SqlAlchemyConnector
+from sqlalchemy import DateTime, Integer, String, Text
+from sqlalchemy.orm import Session
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+class Base(DeclarativeBase):
+    """Declarative base class."""
 
 
 def get_database_session() -> Session:
@@ -17,53 +21,77 @@ class File(Base):
     """File database entry."""
 
     __tablename__ = "files"
-    file_id = Column(Integer, primary_key=True, autoincrement=True)
-    level = Column(Integer, nullable=False)
-    file_type = Column(String(2), nullable=False)
-    file_version = Column(String(16), nullable=False)
-    software_version = Column(String(16), nullable=False)
-    date_created = Column(DateTime, nullable=True)
-    date_obs = Column(DateTime, nullable=False)
-    date_beg = Column(DateTime, nullable=True)
-    date_end = Column(DateTime, nullable=True)
-    processing_flow = Column(Integer, nullable=True)
+
+    file_id: Mapped[int] = mapped_column(
+        Integer,
+        primary_key=True,
+        autoincrement=True,
+    )
+    level: Mapped[int] = mapped_column(Integer, nullable=False)
+    file_type: Mapped[str] = mapped_column(String(2), nullable=False)
+    file_version: Mapped[str] = mapped_column(String(16), nullable=False)
+    software_version: Mapped[str] = mapped_column(String(16), nullable=False)
+
+    date_created: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+    date_obs: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+    )
+    date_beg: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+    date_end: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+    processing_flow: Mapped[int | None] = mapped_column(
+        Integer,
+        nullable=True,
+    )
 
 
 class FileRelationship(Base):
     """File relationship entry."""
 
     __tablename__ = "relationships"
-    relationship_id = Column(Integer, primary_key=True)
-    parent = Column(Integer, nullable=False)
-    child = Column(Integer, nullable=False)
+
+    relationship_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    parent: Mapped[int] = mapped_column(Integer, nullable=False)
+    child: Mapped[int] = mapped_column(Integer, nullable=False)
 
 
 class Flow(Base):
     """Flow database entry."""
 
     __tablename__ = "flows"
-    flow_id = Column(Integer, primary_key=True)
-    flow_level = Column(Integer, nullable=False)
-    flow_type = Column(String(64), nullable=False)
-    flow_run_name = Column(String(64), nullable=True)
-    flow_run_id = Column(String(36), nullable=True)
-    state = Column(String(16), nullable=False)
-    creation_time = Column(DateTime, nullable=False)
-    start_time = Column(DateTime, nullable=True)
-    end_time = Column(DateTime, nullable=True)
-    priority = Column(Integer, nullable=False)
-    call_data = Column(TEXT, nullable=True)
+
+    flow_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    flow_level: Mapped[int] = mapped_column(Integer, nullable=False)
+    flow_type: Mapped[str] = mapped_column(String(64), nullable=False)
+    flow_run_name: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    flow_run_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    state: Mapped[str] = mapped_column(String(16), nullable=False)
+    creation_time: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    start_time: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    end_time: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    priority: Mapped[int] = mapped_column(Integer, nullable=False)
+    call_data: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 class TLMFile(Base):
     """Telemetry file database entry."""
 
     __tablename__ = "tlm_files"
-    file_id = Column(Integer, primary_key=True)
-    file_name = Column(String(128), nullable=False)
-    file_type = Column(String(8), nullable=False)
-    file_version = Column(Integer, nullable=False)
-    instrument = Column(String(8), nullable=False)
-# not sure whether we need this or how we'll get it    time_downlinked = Column(DateTime, nullable=False)
-    is_used = Column(Integer, nullable=True)
-    last_attempt = Column(DateTime, nullable=True)
-    last_error_msg = Column(String, nullable=True)
+
+    file_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    file_name: Mapped[str] = mapped_column(String(128), nullable=False)
+    file_type: Mapped[str] = mapped_column(String(8), nullable=False)
+    file_version: Mapped[int] = mapped_column(Integer, nullable=False)
+    instrument: Mapped[str] = mapped_column(String(8), nullable=False)
+# until we know we'll need it    time_downlinked: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    is_used: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    last_attempt: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    last_error_msg: Mapped[str | None] = mapped_column(String, nullable=True)
