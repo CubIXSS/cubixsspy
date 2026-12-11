@@ -1,9 +1,13 @@
+from pathlib import Path
+
 import astropy.units as u
 import ccsdspy
 import numpy as np
 from astropy.table import Table
 from astropy.time import Time, TimeDelta
-from ccsdspy import PacketArray, PacketField, converters
+from ccsdspy import PacketArray, PacketField, converters, log
+
+from cubixsspy.db import TLMFile
 
 sps_packet_definition = ccsdspy.FixedLength([
     PacketField(name="TIME_SEC", data_type="uint", bit_length=32, byte_order="big"),
@@ -136,7 +140,21 @@ def sps_level0_ingest_tlm(input_file: str, outformat: None)->None:# -> list[NDCu
     if outformat not in ["ecsv", "fits"]:
         raise RuntimeError("if given, outformat must be 'ecsv' or 'fits'")
 
-    result = sps_packet_definition.load(input_file, include_primary_header=False)
+    # create a new entry in the tlm_files DB table, with what info we have for now
+    tlm_db_entry = TLMFile(
+        file_name = input_file,
+        file_type = Path(input_file).suffix[1:],
+        file_version = 0,
+        instrument = "SPS",
+        last_attempt = Time.now().tai,
+    )
+
+    with log.log_to_list(filter_level="ERROR") as log_list:
+        result = sps_packet_definition.load(input_file, include_primary_header=False)
+
+    if len(log_list):
+        tlm_db_entry.is_used = 0
+        tlm_db_entry.last_error_msg = log_list[0]
 
     filename_time = Time(result["TIME_SEC"][0] #+ result["TIME_SUBSEC"][0]/65536
                          , format="unix_tai")
