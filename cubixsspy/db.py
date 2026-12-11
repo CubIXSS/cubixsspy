@@ -53,3 +53,17 @@ class Flow(Base):
     end_time = Column(DateTime, nullable=True)
     priority = Column(Integer, nullable=False)
     call_data = Column(TEXT, nullable=True)
+
+class TLMFile(Base):
+    """Telemetry file database entry."""
+
+    __tablename__ = "tlm_files"
+    file_id = Column(Integer, primary_key=True)
+    file_name = Column(String(128), nullable=False)
+    file_type = Column(String(8), nullable=False)
+    file_version = Column(Integer, nullable=False)
+    instrument = Column(String(8), nullable=False)
+# not sure whether we need this or how we'll get it    time_downlinked = Column(DateTime, nullable=False)
+    is_used = Column(Integer, nullable=True)
+    last_attempt = Column(DateTime, nullable=True)
+    last_error_msg = Column(String, nullable=True)
