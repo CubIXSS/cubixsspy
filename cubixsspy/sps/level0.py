@@ -158,7 +158,7 @@ def sps_level0_ingest_tlm(input_file: str, outformat: None)->None:# -> list[NDCu
 
     filename_time = Time(result["TIME_SEC"][0] #+ result["TIME_SUBSEC"][0]/65536
                          , format="unix_tai")
-    filename_timestamp = filename_time.utc.strftime("%Y%m%d_%H%M%S") #add ".%f" if we want fractional seconds later
+    filename_timestamp = filename_time.strftime("%Y%m%d_%H%M%S") #add ".%f" if we want fractional seconds later
 
     tai_epoch = Time("1970-01-01T00:00:00", scale="tai")
     time_offsets = TimeDelta(
