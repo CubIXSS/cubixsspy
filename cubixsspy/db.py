@@ -18,6 +18,7 @@ class File(Base):
 
     __tablename__ = "files"
     file_id = Column(Integer, primary_key=True, autoincrement=True)
+    instrument = Column(String(1), nullable=False)
     level = Column(Integer, nullable=False)
     file_type = Column(String(2), nullable=False)
     file_version = Column(String(16), nullable=False)
