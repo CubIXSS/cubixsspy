@@ -12,11 +12,7 @@ Kinds:
         LEVEL: "0"
 
 Products:
-    P0D1:
+    P0QD:
         kinds: [L0]
         overrides:
-          PRODCODE: "P0D1"
-    P0D2:
-        kinds: [L0]
-        overrides:
-          PRODCODE: "P0D2"
+          PRODCODE: "P0QD"
