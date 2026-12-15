@@ -7,7 +7,7 @@ from astropy.table import Table
 from astropy.time import Time, TimeDelta
 from ccsdspy import PacketArray, PacketField, converters, log
 
-from cubixsspy.db import TLMFile
+from cubixsspy.db import File, TLMFile
 
 sps_packet_definition = ccsdspy.FixedLength([
     PacketField(name="TIME_SEC", data_type="uint", bit_length=32, byte_order="big"),
@@ -154,7 +154,7 @@ def sps_level0_ingest_tlm(input_file: str, outformat: None)->None:# -> list[NDCu
 
     if len(log_list):
         tlm_db_entry.is_used = 0
-        tlm_db_entry.last_error_msg = log_list[0]
+        tlm_db_entry.last_error_msg = log_list[0] #just pick the first one
 
     filename_time = Time(result["TIME_SEC"][0] #+ result["TIME_SUBSEC"][0]/65536
                          , format="unix_tai")
@@ -187,5 +187,28 @@ def sps_level0_ingest_tlm(input_file: str, outformat: None)->None:# -> list[NDCu
         if key_to_use in fields_with_units:
             data[key_to_use].unit = fields_to_units[key_to_use]
 
-    data.write(f"CubIXSS_P0QD_{filename_timestamp}.{outformat}", overwrite=True)
+    try:
+        data.write(f"CubIXSS_P0QD_{filename_timestamp}.{outformat}", overwrite=True)
+        date_created = Time.now().tai
+    except PermissionError:
+        print("Permission denied when trying to write SPS table to the destination.") # noqa: T201
+    except (OSError, ValueError, TypeError) as e:
+        print(f"Failed to write table: {e}") # noqa: T201
+    else:
+        tlm_db_entry.is_used = 1
+
+    if tlm_db_entry.is_used == 1:
+        date_obs = 0.5*(times[-1] - times[0]) + times[0]
+        File(
+            instrument = "P",
+            level = 0,
+            file_type = "QD",
+            file_version = 0,
+            software_version = "0.0.1", # @d-lamb FIX
+            date_created = date_created,
+            date_obs = date_obs,
+            date_beg = times[0],
+            date_end = times[-1],
+            processing_flow = 1, # @d-lamb FIX
+        )
 
