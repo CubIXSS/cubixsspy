@@ -147,12 +147,13 @@ def sps_level0_ingest_tlm(input_file: str, outformat: str="ecsv")->None:# -> lis
         last_attempt = Time.now().tai,
     )
 
-    with log.log_to_list(filter_level="ERROR") as log_list:
+    with log.log_to_list(filter_level="ERROR") as error_log_list:
         result = sps_packet_definition.load(input_file, include_primary_header=False)
 
-    if len(log_list):
+    if len(error_log_list):
         tlm_db_entry.is_used = 0
-        tlm_db_entry.last_error_msg = log_list[0] #just pick the first one
+        tlm_db_entry.last_error_msg = error_log_list[0] #just pick the first one
+        # we should session.add, session.commit, raise an error here, and then bail
 
     filename_time = Time(result["TIME_SEC"][0] #+ result["TIME_SUBSEC"][0]/65536
                          , format="unix_tai")
