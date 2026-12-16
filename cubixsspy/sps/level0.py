@@ -164,7 +164,7 @@ def sps_level0_ingest_tlm(input_file: str, outformat: str="ecsv")->None:# -> lis
         result["TIME_SUBSEC"] / 65536.0,
         format="sec",
     )
-    times = tai_epoch + time_offsets
+    times: Time = tai_epoch + time_offsets
 
     fields_with_units = fields_to_units.keys()
 
@@ -176,7 +176,7 @@ def sps_level0_ingest_tlm(input_file: str, outformat: str="ecsv")->None:# -> lis
         if key in FIELDS_TO_SKIP:
             continue
         parts = key.split("_")
-        if parts[-1] == "CONV":
+        if parts[-1] == "CONV": # we added a _CONV to the converted fields above. Remove it.
             key_to_use = "_".join(parts[:-1])
             value_to_use = np.round(value,6)
         data[key_to_use] = value_to_use
@@ -185,6 +185,7 @@ def sps_level0_ingest_tlm(input_file: str, outformat: str="ecsv")->None:# -> lis
         if key_to_use in fields_with_units:
             data[key_to_use].unit = fields_to_units[key_to_use]
 
+    #this would be a good place to start another func that inputs a Table and writes it out to disk
     try:
         data.write(f"CubIXSS_P0QD_{filename_timestamp}.{outformat}", overwrite=True)
         date_created = Time.now().tai
