@@ -202,8 +202,6 @@ def sps_level0_ingest_tlm(input_file: str, outformat: str="ecsv")->None:# -> lis
         raise RuntimeError("Failed to write SPS L0 table") from e
     else:
         tlm_db_entry.is_used = 1
-
-    if tlm_db_entry.is_used == 1:
         date_obs = 0.5*(times[-1] - times[0]) + times[0]
         File(
             instrument = "P",
