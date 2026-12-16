@@ -190,10 +190,16 @@ def sps_level0_ingest_tlm(input_file: str, outformat: str="ecsv")->None:# -> lis
     try:
         data.write(f"CubIXSS_P0QD_{filename_timestamp}.{outformat}", overwrite=True)
         date_created = Time.now().tai
-    except PermissionError:
-        print("Permission denied when trying to write SPS table to the destination.") # noqa: T201
+    except PermissionError as e:
+        tlm_db_entry.is_used = 0 #since we do this twice, restructure the code or have a function do this
+        tlm_db_entry.last_error_msg = e
+        #session.commit()
+        raise RuntimeError("Permission denied when trying to write SPS table to the destination") from e
     except (OSError, ValueError, TypeError) as e:
-        print(f"Failed to write table: {e}") # noqa: T201
+        tlm_db_entry.is_used = 0
+        tlm_db_entry.last_error_msg = e
+        #session.commit()
+        raise RuntimeError("Failed to write SPS L0 table") from e
     else:
         tlm_db_entry.is_used = 1
 
