@@ -123,7 +123,7 @@ fields_to_units = {
     "TLM_INTEG_TIME": u.ms,
 }
 
-def sps_level0_ingest_tlm(input_file: str, outformat: None)->None:# -> list[NDCube]:
+def sps_level0_ingest_tlm(input_file: str, outformat: str="ecsv")->None:# -> list[NDCube]:
     """Ingest a SPS telemetry file.
 
     This function reads in a SPS telemetry file. For now, it writes output to the current directory.
@@ -135,8 +135,6 @@ def sps_level0_ingest_tlm(input_file: str, outformat: None)->None:# -> list[NDCu
     See the SOC Pipeline Interfaces document for a description of what goes in the tlm_files table.
 
     """
-    if outformat is None:
-        outformat = "ecsv"
     if outformat not in ["ecsv", "fits"]:
         raise RuntimeError("if given, outformat must be 'ecsv' or 'fits'")
 
