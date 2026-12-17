@@ -158,7 +158,7 @@ def sps_level0_ingest_tlm(input_file: str, outformat: str="ecsv")->None:# -> lis
     filename_time = Time(result["TIME_SEC"][0] #+ result["TIME_SUBSEC"][0]/65536
                          , format="unix_tai")
     filename_timestamp = filename_time.strftime("%Y%m%d_%H%M%S") #add ".%f" if we want fractional seconds later
-
+    output_filename = f"CubIXSS_P0QD_{filename_timestamp}.{outformat}"
     tai_epoch = Time("1970-01-01T00:00:00", scale="tai")
     time_offsets = TimeDelta(
         result["TIME_SEC"],
@@ -186,33 +186,49 @@ def sps_level0_ingest_tlm(input_file: str, outformat: str="ecsv")->None:# -> lis
         if key_to_use in fields_with_units:
             data[key_to_use].unit = fields_to_units[key_to_use]
 
-    #this would be a good place to start another func that inputs a Table and writes it out to disk
-    try:
-        data.write(f"CubIXSS_P0QD_{filename_timestamp}.{outformat}", overwrite=True)
-        date_created = Time.now().tai
-    except PermissionError as e:
-        tlm_db_entry.is_used = 0 #since we do this twice, restructure the code or have a function do this
-        tlm_db_entry.last_error_msg = e
-        #session.commit()
-        raise RuntimeError("Permission denied when trying to write SPS table to the destination") from e
-    except (OSError, ValueError, TypeError) as e:
-        tlm_db_entry.is_used = 0
-        tlm_db_entry.last_error_msg = e
-        #session.commit()
-        raise RuntimeError("Failed to write SPS L0 table") from e
-    else:
-        tlm_db_entry.is_used = 1
-        date_obs = 0.5*(times[-1] - times[0]) + times[0]
-        File(
-            instrument = "P",
-            level = 0,
-            file_type = "QD",
-            file_version = 0,
-            software_version = "0.0.1", # @d-lamb FIX
-            date_created = date_created,
-            date_obs = date_obs,
-            date_beg = times[0],
-            date_end = times[-1],
-            processing_flow = 1, # @d-lamb FIX
-        )
+    write_sps_table(data=data,
+                    tlm_db_entry=tlm_db_entry,
+                    output_filename=output_filename,
+                    date_beg = times[0],
+                    date_end = times[-1],
+                    )
+
+def write_sps_table(data: Table,
+                    tlm_db_entry: TLMFile,
+                    output_filename: str,
+                    date_beg: Time,
+                    date_end: Time,
+                    ) -> None:
+    """Write the SPS table to disk."""
+    with get_database_session() as session:
+        try:
+            data.write(output_filename, overwrite=True)
+            date_created = Time.now().tai
+        except PermissionError as e:
+            tlm_db_entry.is_used = 0 #since we do this twice, maybe restructure the code or have a function do this
+            tlm_db_entry.last_error_msg = e
+            session.commit()
+            raise RuntimeError("Permission denied when trying to write SPS table to the destination") from e
+        except (OSError, ValueError, TypeError) as e:
+            tlm_db_entry.is_used = 0
+            tlm_db_entry.last_error_msg = e
+            session.commit()
+            raise RuntimeError("Failed to write SPS L0 table") from e
+        else:
+            tlm_db_entry.is_used = 1
+            date_obs = 0.5*(date_end - date_beg) + date_beg
+            file_db_entry = File(
+                instrument = "P",
+                level = 0,
+                file_type = "QD",
+                file_version = 0,
+                software_version = "0.0.1", # @d-lamb FIX
+                date_created = date_created,
+                date_obs = date_obs,
+                date_beg = date_beg,
+                date_end = date_end,
+                processing_flow = 1, # @d-lamb FIX
+            )
+            session.add(file_db_entry)
+            session.commit()
 
