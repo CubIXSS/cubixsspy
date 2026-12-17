@@ -1,6 +1,6 @@
 """Handles database interactions."""
 from prefect_sqlalchemy import SqlAlchemyConnector
-from sqlalchemy import TEXT, Column, DateTime, Integer, String
+from sqlalchemy import TEXT, Column, DateTime, Integer, String, Text
 from sqlalchemy.orm import Session, declarative_base
 
 Base = declarative_base()
@@ -19,7 +19,7 @@ class File(Base):
     __tablename__ = "files"
     file_id = Column(Integer, primary_key=True, autoincrement=True)
     level = Column(Integer, nullable=False)
-    file_type = Column(String(2), nullable=False)
+    file_type = Column(String(4), nullable=False)
     file_version = Column(String(16), nullable=False)
     software_version = Column(String(16), nullable=False)
     date_created = Column(DateTime, nullable=True)
@@ -27,7 +27,11 @@ class File(Base):
     date_beg = Column(DateTime, nullable=True)
     date_end = Column(DateTime, nullable=True)
     processing_flow = Column(Integer, nullable=True)
-
+    state = Column(String(16), nullable=False, index=True)
+    num_attempts = Column(Integer, nullable=False, default=0)
+    last_attempt = Column(DateTime, nullable=True)
+    error = Column(Text, nullable=True)
+    path = Column(String(512), nullable=False, unique=True)
 
 class FileRelationship(Base):
     """File relationship entry."""
