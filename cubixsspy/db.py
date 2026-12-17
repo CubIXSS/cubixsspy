@@ -1,17 +1,50 @@
 """Handles database interactions."""
+from collections.abc import Generator
+from contextlib import contextmanager
+from datetime import datetime
+from functools import lru_cache
+
 from prefect_sqlalchemy import SqlAlchemyConnector
 from sqlalchemy import TEXT, Column, DateTime, Integer, String
 from sqlalchemy.orm import Session, declarative_base
 
 Base = declarative_base()
 
-
-def get_database_session() -> Session:
-    """Create a session to connect to the MariaDB database."""
+""" def get_database_session() -> Session:
+#    Create a session to connect to the MariaDB database.
     credentials = SqlAlchemyConnector.load("cubixsspy-mariadb-creds")
     engine = credentials.get_engine()
     return Session(engine)
+ """
 
+@lru_cache
+def get_engine() -> Engine:
+    """Create an SQLAlchemy databse engine."""
+    credentials = SqlAlchemyConnector.load("cubixsspy-mariadb-creds")
+    return credentials.get_engine()
+
+@lru_cache
+def get_session_factory() -> sessionmaker[Session]:
+    """Create a session factory."""
+    return sessionmaker(
+        bind=get_engine(),
+        autoflush=False,
+        expire_on_commit=False,
+    )
+
+@contextmanager
+def get_database_session() -> Generator[Session]:
+    """Create a sessions to connect to the MariaDB database."""
+    session = get_session_factory()()
+
+    try:
+        yield session
+        session.commit()
+    except Exception:
+        session.rollback()
+        raise
+    finally:
+        session.close()
 
 class File(Base):
     """File database entry."""

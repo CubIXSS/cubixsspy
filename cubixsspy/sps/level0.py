@@ -7,7 +7,8 @@ from astropy.table import Table
 from astropy.time import Time, TimeDelta
 from ccsdspy import PacketArray, PacketField, converters, log
 
-from cubixsspy.db import File, TLMFile
+from cubixsspy.db import File, TLMFile, get_database_session
+from cubixsspy.exceptions import TLMProcessingError
 
 sps_packet_definition = ccsdspy.FixedLength([
     PacketField(name="TIME_SEC", data_type="uint", bit_length=32, byte_order="big"),
