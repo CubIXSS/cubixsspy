@@ -139,21 +139,24 @@ def sps_level0_ingest_tlm(input_file: str, outformat: str="ecsv")->None:# -> lis
         raise RuntimeError("if given, outformat must be 'ecsv' or 'fits'")
 
     # create a new entry in the tlm_files DB table, with what info we have for now
-    tlm_db_entry = TLMFile(
-        file_name = input_file,
-        file_type = Path(input_file).suffix[1:],
-        file_version = 0,
-        instrument = "SPS",
-        last_attempt = Time.now().tai,
-    )
+    with get_database_session() as session:
+        tlm_db_entry = TLMFile(
+            file_name = input_file,
+            file_type = Path(input_file).suffix[1:],
+            file_version = 0,
+            instrument = "SPS",
+            last_attempt = Time.now().tai,
+        )
+        session.add(tlm_db_entry)
 
-    with log.log_to_list(filter_level="ERROR") as error_log_list:
-        result = sps_packet_definition.load(input_file, include_primary_header=False)
+        with log.log_to_list(filter_level="ERROR") as error_log_list:
+            result = sps_packet_definition.load(input_file, include_primary_header=False)
 
-    if len(error_log_list):
-        tlm_db_entry.is_used = 0
-        tlm_db_entry.last_error_msg = error_log_list[0] #just pick the first one
-        # we should session.add, session.commit, raise an error here, and then bail
+        if len(error_log_list):
+            tlm_db_entry.is_used = 0
+            tlm_db_entry.last_error_msg = error_log_list[0] #just pick the first one
+            session.commit()
+            raise TLMProcessingError(f"Error processing TLM {input_file}. ccsdspy returned errors: {error_log_list}")
 
     filename_time = Time(result["TIME_SEC"][0] #+ result["TIME_SUBSEC"][0]/65536
                          , format="unix_tai")
