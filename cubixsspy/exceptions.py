@@ -7,3 +7,6 @@ class CubixsspyError(Exception):
 
 class CubixsspyWarning(Warning):
     """Overall warning."""
+
+class TLMProcessingError(Exception):
+    """Error processing telemetry file."""
