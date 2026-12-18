@@ -8,6 +8,7 @@ from prefect_sqlalchemy import SqlAlchemyConnector
 from sqlalchemy import DateTime, Engine, Integer, String, Text
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
+
 class Base(DeclarativeBase):
     """Declarative base class."""
 
